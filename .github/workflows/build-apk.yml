@@ -19,7 +19,6 @@ jobs:
           git -C upstream checkout b4d852f48f2734a0bee1a74a0939be621612262a
           git -C upstream submodule update --init --recursive --depth=1
           cp gradle.properties upstream/gradle.properties
-          cp TMessagesProj/src/main/res/values/extera.xml upstream/TMessagesProj/src/main/res/values/extera.xml
           mkdir -p upstream/.github/workflows
           cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
@@ -36,7 +35,7 @@ jobs:
         uses: android-actions/setup-android@v3
       - name: Install Android build components
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
       - name: Create API configuration from repository secrets
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
