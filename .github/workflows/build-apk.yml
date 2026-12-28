@@ -22,6 +22,16 @@ jobs:
           mkdir -p upstream/.github/workflows
           cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
+      - name: Generate signing keystore for ExteraGram
+        run: |
+          mkdir -p upstream/TMessagesProj/config
+          keytool -genkey -v \
+            -keystore upstream/TMessagesProj/config/exteraGram.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias xaviergram \
+            -storepass xaviergram123 \
+            -keypass xaviergram123 \
+            -dname "CN=Xaviergram, O=Xaviergram, C=TR"
       - name: Patch google-services.json for Xaviergram package
         run: |
           python3 - <<'PY'
