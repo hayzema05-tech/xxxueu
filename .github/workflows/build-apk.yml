@@ -1,0 +1,63 @@
+name: Build Xaviergram APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Xaviergram configuration
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch exact ExteraGram source with all submodules
+        run: |
+          git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git upstream
+          git -C upstream checkout b4d852f48f2734a0bee1a74a0939be621612262a
+          git -C upstream submodule update --init --recursive --depth=1
+          cp gradle.properties upstream/gradle.properties
+          cp TMessagesProj/src/main/res/values/extera.xml upstream/TMessagesProj/src/main/res/values/extera.xml
+          cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
+          echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+      - name: Create API configuration from repository secrets
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          test -n "$TELEGRAM_API_ID" || { echo "Missing TELEGRAM_API_ID repository secret"; exit 1; }
+          test -n "$TELEGRAM_API_HASH" || { echo "Missing TELEGRAM_API_HASH repository secret"; exit 1; }
+          cd "$SOURCE_DIR"
+          cat > API_KEYS <<EOF
+APP_ID = $TELEGRAM_API_ID
+APP_HASH = "$TELEGRAM_API_HASH"
+MAPS_V2_API = ""
+EOF
+      - name: Build Full ARM64 debug APK
+        run: |
+          cd "$SOURCE_DIR"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :TMessagesProj:assembleFullArm64Debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xaviergram-0.1.0-alpha01-debug-arm64
+          path: upstream/TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
