@@ -78,6 +78,9 @@ jobs:
             echo "APP_ID = $TELEGRAM_API_ID"
             echo "APP_HASH = \"$TELEGRAM_API_HASH\""
             echo "MAPS_V2_API = \"\""
+            echo "SIGNING_KEY_PASSWORD = xaviergram123"
+            echo "SIGNING_KEY_ALIAS = xaviergram"
+            echo "SIGNING_KEY_STORE_PASSWORD = xaviergram123"
           } > API_KEYS
       - name: Build Full ARM64 debug APK
         env:
