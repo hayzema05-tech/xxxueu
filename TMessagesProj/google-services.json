@@ -1,55 +1,88 @@
-{
-  "project_info": {
-    "project_number": "153744097257",
-    "project_id": "exteragram-7fbe0",
-    "storage_bucket": "exteragram-7fbe0.appspot.com"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:153744097257:android:284b989832b6cd10589578",
-        "android_client_info": {
-          "package_name": "com.exteragram.messenger"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "153744097257-im0ojht00spocd0u5m6kdh3koqp9tn9u.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.exteragram.messenger",
-            "certificate_hash": "a7c039d9e45f7f5821a3c3cec990ab9cafde0bf8"
-          }
-        },
-        {
-          "client_id": "153744097257-vsi7pja1j573424icdpstf1h9l9jg2om.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.exteragram.messenger",
-            "certificate_hash": "3578a10913493222899e04a6dc946f036cf0daeb"
-          }
-        },
-        {
-          "client_id": "153744097257-ql35jfprr95tp6gv203fegtte392iqto.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD-lq0HSqvWIkp9-gisI_NiZhF80UpB9m0"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "153744097257-ql35jfprr95tp6gv203fegtte392iqto.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    }
-  ],
-  "configuration_version": "1"
-}
+name: Build Xaviergram APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Xaviergram configuration
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch exact ExteraGram source with all submodules
+        run: |
+          git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git upstream
+          git -C upstream checkout b4d852f48f2734a0bee1a74a0939be621612262a
+          git -C upstream submodule update --init --recursive --depth=1
+          cp gradle.properties upstream/gradle.properties
+          mkdir -p upstream/.github/workflows
+          cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
+          echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
+      - name: Patch google-services.json for Xaviergram package
+        run: |
+          python3 - <<'PY'
+          import json, copy
+          p = 'upstream/TMessagesProj/google-services.json'
+          with open(p, 'r', encoding='utf-8') as f:
+              d = json.load(f)
+          clients = d.get('client', [])
+          new_clients = []
+          for c in clients:
+              new_clients.append(c)
+              pkg = c.get('client_info', {}).get('android_client_info', {}).get('package_name')
+              if pkg == 'com.exteragram.messenger':
+                  c2 = copy.deepcopy(c)
+                  c2['client_info']['android_client_info']['package_name'] = 'com.xaviergram.messenger'
+                  for oc in c2.get('oauth_client', []):
+                      if 'android_info' in oc:
+                          oc['android_info']['package_name'] = 'com.xaviergram.messenger'
+                  new_clients.append(c2)
+          d['client'] = new_clients
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(d, f, indent=2, ensure_ascii=False)
+          PY
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+      - name: Create API configuration from repository secrets
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          test -n "$TELEGRAM_API_ID" || { echo "Missing TELEGRAM_API_ID repository secret"; exit 1; }
+          test -n "$TELEGRAM_API_HASH" || { echo "Missing TELEGRAM_API_HASH repository secret"; exit 1; }
+          cd "$SOURCE_DIR"
+          {
+            echo "APP_ID = $TELEGRAM_API_ID"
+            echo "APP_HASH = \"$TELEGRAM_API_HASH\""
+            echo "MAPS_V2_API = \"\""
+          } > API_KEYS
+      - name: Build Full ARM64 debug APK
+        run: |
+          cd "$SOURCE_DIR"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :TMessagesProj:assembleFullArm64Debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xaviergram-0.1.0-alpha01-debug-arm64
+          path: upstream/TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
