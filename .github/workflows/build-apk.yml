@@ -20,6 +20,7 @@ jobs:
           git -C upstream submodule update --init --recursive --depth=1
           cp gradle.properties upstream/gradle.properties
           cp TMessagesProj/src/main/res/values/extera.xml upstream/TMessagesProj/src/main/res/values/extera.xml
+          mkdir -p upstream/.github/workflows
           cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
       - name: Set up JDK
@@ -44,11 +45,11 @@ jobs:
           test -n "$TELEGRAM_API_ID" || { echo "Missing TELEGRAM_API_ID repository secret"; exit 1; }
           test -n "$TELEGRAM_API_HASH" || { echo "Missing TELEGRAM_API_HASH repository secret"; exit 1; }
           cd "$SOURCE_DIR"
-          cat > API_KEYS <<EOF
-APP_ID = $TELEGRAM_API_ID
-APP_HASH = "$TELEGRAM_API_HASH"
-MAPS_V2_API = ""
-EOF
+          {
+            echo "APP_ID = $TELEGRAM_API_ID"
+            echo "APP_HASH = \"$TELEGRAM_API_HASH\""
+            echo "MAPS_V2_API = \"\""
+          } > API_KEYS
       - name: Build Full ARM64 debug APK
         run: |
           cd "$SOURCE_DIR"
