@@ -70,10 +70,12 @@ jobs:
             echo "MAPS_V2_API = \"\""
           } > API_KEYS
       - name: Build Full ARM64 debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx4g -XX:MaxMetaspaceSize=1g"
         run: |
           cd "$SOURCE_DIR"
           chmod +x ./gradlew
-          ./gradlew --no-daemon :TMessagesProj:assembleFullArm64Debug
+          ./gradlew --no-daemon --max-workers=2 :TMessagesProj:assembleFullArm64Debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
