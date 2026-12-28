@@ -22,6 +22,24 @@ jobs:
           mkdir -p upstream/.github/workflows
           cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
+      - name: Patch google-services.json for Xaviergram package
+        run: |
+          python3 - <<'PY'
+          import json, copy
+          p = 'upstream/TMessagesProj/google-services.json'
+          with open(p, 'r', encoding='utf-8') as f:
+              d = json.load(f)
+          clients = d.get('client', [])
+          if clients:
+              c2 = copy.deepcopy(clients[0])
+              c2['client_info']['android_client_info']['package_name'] = 'com.xaviergram.messenger'
+              for oc in c2.get('oauth_client', []):
+                  if 'android_info' in oc:
+                      oc['android_info']['package_name'] = 'com.xaviergram.messenger'
+              d['client'].append(c2)
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(d, f, indent=2, ensure_ascii=False)
+          PY
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
