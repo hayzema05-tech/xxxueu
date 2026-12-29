@@ -119,7 +119,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                version = '4.0.0+'
+                version = '3.31.1'
                 arguments '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
             }
         }
