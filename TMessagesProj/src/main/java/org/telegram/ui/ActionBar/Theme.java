@@ -4196,7 +4196,7 @@ public class Theme {
             // Use navy once on a fresh or previously unconfigured installation.
             if (!preferences.contains("xavierNavyInitialized")) {
                 SharedPreferences.Editor initial = preferences.edit().putBoolean("xavierNavyInitialized", true);
-                if ("Blue".equals(preferences.getString("theme", "Blue"))) initial.putString("theme", "Dark Blue");
+                if (!preferences.contains("theme")) initial.putString("theme", "Dark Blue");
                 initial.apply();
             }
             String theme = preferences.getString("theme", null);

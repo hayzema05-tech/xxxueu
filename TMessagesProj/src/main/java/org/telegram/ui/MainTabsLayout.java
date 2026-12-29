@@ -388,7 +388,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
             for (int i = 0; i < getChildCount(); i++) {
                 if (!(getChildAt(i) instanceof GlassTabView tab) || !isViewVisible(tab)) continue;
                 float corner = tab.isTabSelected() ? tab.getHeight() * .5f : dp(org.telegram.ui.ActionBar.XavierPalette.radius * .64f);
-                navyTabPaint.setColor(tab.isTabSelected() ? 0xff294b70 : org.telegram.ui.ActionBar.XavierPalette.card);
+                navyTabPaint.setColor(tab.isTabSelected() ? org.telegram.ui.ActionBar.XavierPalette.tabColor(org.telegram.ui.ActionBar.XavierPalette.accent) : org.telegram.ui.ActionBar.XavierPalette.card);
                 canvas.drawRoundRect(tab.getX() + dp(1), tab.getY() + dp(1),
                         tab.getX() + tab.getWidth() - dp(1), tab.getY() + tab.getHeight() - dp(1),
                         corner, corner, navyTabPaint);

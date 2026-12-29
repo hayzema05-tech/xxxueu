@@ -757,6 +757,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         storyParams.allowLongress = true;
         this.resourcesProvider = resourcesProvider;
         parentFragment = fragment;
+        if (fragment != null && org.telegram.ui.ActionBar.XavierPalette.active) {
+            avatarStart = 18;
+            messagePaddingStart = 80;
+        }
         Theme.createDialogsResources(context);
         drawMonoforumAvatar = false;
         drawCommunityAvatar = false;
@@ -4306,12 +4310,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         final boolean navyRow = org.telegram.ui.ActionBar.XavierPalette.active && parentFragment != null
                 && currentDialogFolderId == 0 && !isTopic && customDialog == null;
         if (navyRow && rightFragmentOpenedProgress < 1f) {
-            float r = dp(org.telegram.ui.ActionBar.XavierPalette.radius * 0.65f);
+            float r = dp(org.telegram.ui.ActionBar.XavierPalette.radius);
+            int inset = dp(org.telegram.ui.ActionBar.XavierPalette.LIST_INSET);
             int gap = dp(org.telegram.ui.ActionBar.XavierPalette.gap);
             xavierCard.setColor(org.telegram.ui.ActionBar.XavierPalette.card);
             xavierCard.setAlpha((int) (xavierCard.getAlpha() * (1f - rightFragmentOpenedProgress)));
-            canvas.drawRoundRect(dp(6), gap + collapseOffset - translateY,
-                    getMeasuredWidth() - dp(6), getMeasuredHeight() - gap + collapseOffset - translateY,
+            canvas.drawRoundRect(inset, gap + collapseOffset - translateY,
+                    getMeasuredWidth() - inset, getMeasuredHeight() - gap + collapseOffset - translateY,
                     r, r, xavierCard);
         }
         float cornersRadius = dp(8) * cornerProgress;

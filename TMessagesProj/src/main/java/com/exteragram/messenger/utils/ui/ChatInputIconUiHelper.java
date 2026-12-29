@@ -35,11 +35,13 @@ public final class ChatInputIconUiHelper {
 
     private static int getStaticIconResource(State state) {
         return switch (state) {
-            case VOICE -> R.drawable.input_mic_pressed;
+            case VOICE -> IconManager.INSTANCE.isBasePackOnly(IconPackType.SOLAR)
+                    ? R.drawable.xv_mic : R.drawable.input_mic_pressed;
             case VIDEO -> R.drawable.input_video_pressed;
             case STICKER -> R.drawable.msg_sticker;
             case KEYBOARD -> R.drawable.input_keyboard;
-            case SMILE -> R.drawable.input_smile;
+            case SMILE -> IconManager.INSTANCE.isBasePackOnly(IconPackType.SOLAR)
+                    ? R.drawable.xv_smile : R.drawable.input_smile;
             case GIF -> R.drawable.msg_gif;
         };
     }

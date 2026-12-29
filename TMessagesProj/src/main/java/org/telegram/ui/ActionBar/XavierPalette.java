@@ -14,6 +14,20 @@ public final class XavierPalette {
     private static final int[] CARD = {0xff192c46, 0xff253d62, 0xc8284463, 0xff1d2b3b};
     private static final int[] ACCENT = {0xffc0a6ff, 0xff93c5ff, 0xff77e0d6, 0xff92ddae,
         0xffffbc82, 0xffffa7cd, 0xffc9d4e6};
+    public static final int TEXT = 0xfff1f6ff, SECONDARY = 0xff9baec9, OUTGOING = 0xff274b74;
+    public static final int LIST_INSET = 12;
+    public static int background(int style) { return BASE[style]; }
+    public static int panelColor(int style) { return PANEL[style]; }
+    public static int cardColor(int style) { return CARD[style]; }
+    public static int accentColor(int index) { return ACCENT[index]; }
+    public static int tabColor(int accentColor) {
+        return androidx.core.graphics.ColorUtils.blendARGB(0xff101f34, accentColor, .22f);
+    }
+    public static int corner(int style, int choice) {
+        int value = new int[]{10, 18, 24, 28}[choice];
+        return style == 1 ? value + 4 : style == 3 ? value / 2 : value;
+    }
+    public static int spacing(int density) { return density == 0 ? 0 : density == 1 ? 2 : 3; }
     public static volatile boolean active;
     public static int card, accent, radius, gap;
     private static int read(SharedPreferences p, String k, int def, int max) {
@@ -29,10 +43,8 @@ public final class XavierPalette {
         int base = BASE[style], panel = PANEL[style];
         card = CARD[style];
         accent = ACCENT[read(p, "accent", 1, 6)];
-        radius = new int[]{10, 18, 24, 28}[read(p, "corner", 1, 3)];
-        if (style == 1) radius += 4;
-        if (style == 3) radius /= 2;
-        gap = new int[]{1, 2, 3}[read(p, "density", 1, 2)];
+        radius = corner(style, read(p, "corner", 1, 3));
+        gap = spacing(read(p, "density", 1, 2));
         put(colors, base,
             key_windowBackgroundGray,
             key_actionBarDefault,
@@ -51,7 +63,7 @@ public final class XavierPalette {
             key_chat_inBubbleSelected,
             key_actionBarDefaultSubmenuSeparator,
             key_switchTrack);
-        put(colors, 0xfff1f6ff,
+        put(colors, TEXT,
             key_windowBackgroundWhiteBlackText,
             key_actionBarDefaultIcon,
             key_actionBarDefaultTitle,
@@ -65,7 +77,7 @@ public final class XavierPalette {
             key_chat_messageTextIn,
             key_chat_messageTextOut,
             key_glass_defaultText);
-        put(colors, 0xffacbdd5,
+        put(colors, SECONDARY,
             key_windowBackgroundWhiteGrayText,
             key_windowBackgroundWhiteGrayText2,
             key_windowBackgroundWhiteGrayText3,
@@ -121,7 +133,7 @@ public final class XavierPalette {
             key_featuredStickers_buttonText);
         put(colors, 0xff9baec9,
             key_chats_unreadCounterMuted);
-        put(colors, 0xff274b74,
+        put(colors, OUTGOING,
             key_chat_outBubble);
         put(colors, 0xff315e8d,
             key_chat_outBubbleSelected);

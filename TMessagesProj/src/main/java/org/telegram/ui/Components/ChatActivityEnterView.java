@@ -2753,7 +2753,24 @@ public class ChatActivityEnterView extends FrameLayout implements
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         sendByEnter = preferences.getBoolean("send_by_enter", false);
 
+        final boolean midnightIcons = com.exteragram.messenger.icons.IconManager.INSTANCE
+                .isBasePackOnly(com.exteragram.messenger.IconPackType.SOLAR);
         textFieldContainer = new FrameLayout(context) {
+            private final Paint composePanel = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override
+            protected void dispatchDraw(Canvas canvas) {
+                // Follow the actual multiline field, leaving reply headers and IME insets intact.
+                if (org.telegram.ui.ActionBar.XavierPalette.active && messageEditTextContainer != null
+                        && messageEditTextContainer.getVisibility() == VISIBLE && messageEditTextContainer.getHeight() > 0) {
+                    float top = messageEditTextContainer.getY();
+                    float bottom = top + messageEditTextContainer.getHeight();
+                    float radius = Math.min(dp(24), (bottom - top) / 2f);
+                    composePanel.setColor(org.telegram.ui.ActionBar.XavierPalette.card);
+                    canvas.drawRoundRect(dp(3), top, getWidth() - dp(3), bottom, radius, radius, composePanel);
+                }
+                super.dispatchDraw(canvas);
+            }
+
             @Override
             public boolean dispatchTouchEvent(MotionEvent ev) {
                 if (botWebViewButton != null && botWebViewButton.getVisibility() == VISIBLE) {
@@ -2958,7 +2975,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             };
             attachButton.setScaleType(ImageView.ScaleType.CENTER);
             ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
-            attachButton.setImageResource(R.drawable.msg_input_attach2);
+            attachButton.setImageResource(midnightIcons ? R.drawable.xv_attach : R.drawable.msg_input_attach2);
             ThemeBind.selectorBackground(attachButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
             messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
             attachButton.setOnClickListener(v -> {
@@ -3641,7 +3658,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         });
 
-        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_extera_24, resourcesProvider, true) {
+        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : (midnightIcons ? R.drawable.xv_send : R.drawable.send_extera_24), resourcesProvider, true) {
             @Override
             public boolean isInScheduleMode() {
                 return ChatActivityEnterView.this.isInScheduleMode();

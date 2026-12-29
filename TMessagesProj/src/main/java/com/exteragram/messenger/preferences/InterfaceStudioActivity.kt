@@ -7,26 +7,33 @@ package com.exteragram.messenger.preferences
 
 import android.content.Context
 import android.view.View
+import com.exteragram.messenger.config.getMode
+import com.exteragram.messenger.config.setMode
+import com.exteragram.messenger.drawer.ensureSettingsVisibility
+import com.exteragram.messenger.preferences as exteraPreferences
+import com.exteragram.messenger.removeMessageTail
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.SharedConfig
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ActionBar.XavierPalette
 import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
-import com.exteragram.messenger.preferences.BasePreferencesActivity
-import org.telegram.messenger.LocaleController.getString
-import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
 class InterfaceStudioActivity : BasePreferencesActivity() {
-
+    // Keep the original ordinals and aliases for existing links.
     private enum class Item {
-        STYLE, ACCENT, CORNER, DENSITY, BADGE, CARD_SURFACE, ANIMATION, RESET
+        STYLE, ACCENT, CORNER, DENSITY, BADGE, CARD_SURFACE, ANIMATION, RESET,
+        BUBBLE, NAV, TAIL, EXTRA, APPLY, CANCEL
     }
 
     private val prefs by lazy {
         context.getSharedPreferences("xaviergram_interface_studio", Context.MODE_PRIVATE)
     }
 
-    private val styles = arrayOf("Xavier Cards", "Material 3", "Glass", "Fluent")
+    private val styles = arrayOf("Xavier Midnight", "Material 3", "Glass", "Fluent")
     private val accents = arrayOf("Фиолетовый", "Синий", "Бирюзовый", "Зелёный", "Оранжевый", "Розовый", "Монохромный")
     private val corners = arrayOf("Компактные", "Средние", "Большие", "Максимально скруглённые")
     private val densities = arrayOf("Компактная", "Стандартная", "Свободная")
@@ -35,92 +42,105 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
 
     override fun getTitle(): String = "Дизайн Xaviergram"
 
+    private val draft by lazy {
+        StudioDraft(
+            style = prefs.getInt("style", 0).coerceIn(0, 3),
+            accent = prefs.getInt("accent", 1).coerceIn(0, 6),
+            corner = prefs.getInt("corner", 1).coerceIn(0, 3),
+            density = prefs.getInt("density", 1).coerceIn(0, 2),
+            badge = prefs.getInt("badge", 0).coerceIn(0, 3),
+            surface = prefs.getInt("surface", 2).coerceIn(0, 3),
+            motion = prefs.getBoolean("animations", true),
+            bubble = SharedConfig.bubbleRadius, nav = getMode(), tails = !removeMessageTail
+        )
+    }
+    private var advanced = false
+    private var sample: StudioPreview? = null
+    private var resetRequested = false
+    private val navLabels = arrayOf("Обычная", "Скрытая", "Плавающая")
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asHeader("Тип интерфейса"))
-        items.add(button(Item.STYLE, "Стиль интерфейса", styles[selected(Item.STYLE, 0)], "Выбери одну из четырёх визуальных систем"))
-        items.add(UItem.asShadow("Выбор стиля включает тёмно-синюю тему Xaviergram. Вернуться к другой теме можно в настройках чатов."))
-
-        items.add(UItem.asHeader("Цветовая система"))
-        items.add(button(Item.ACCENT, "Акцентный цвет", accents[selected(Item.ACCENT, 1)]))
-        items.add(UItem.asShadow("Цвет применяется к активным элементам, выделениям и бейджам."))
-
-        items.add(UItem.asHeader("Карточки и панели"))
-        items.add(button(Item.CORNER, "Скругление углов", corners[selected(Item.CORNER, 1)]))
-        items.add(button(Item.DENSITY, "Плотность интерфейса", densities[selected(Item.DENSITY, 1)]))
-        items.add(button(Item.CARD_SURFACE, "Поверхность карточек", surfaces[selected(Item.CARD_SURFACE, 2)]))
-
-        items.add(UItem.asHeader("Бейджи"))
-        items.add(button(Item.BADGE, "Стиль бейджей", badges[selected(Item.BADGE, 0)]))
-        items.add(UItem.asShadow("Оформление значков на карточках настроек."))
-
-        items.add(UItem.asHeader("Анимации"))
-        items.add(button(Item.ANIMATION, "Отклик карточек при нажатии", if (prefs.getBoolean("animations", true)) "Включены" else "Выключены"))
+        val preview = sample?.takeIf { it.context === context } ?: StudioPreview(context, draft).also { sample = it }
+        preview.invalidate()
+        items.add(UItem.asCustomShadow(preview, 242))
+        fun row(id: Item, title: String, value: String) {
+            items.add(uButton(id, title, value = value, linkAlias = "studio" + id.name.lowercase()))
+        }
+        row(Item.ACCENT, "Акцент", accents[draft.accent])
+        row(Item.DENSITY, "Плотность", densities[draft.density])
+        row(Item.BUBBLE, "Радиус облачков", "${draft.bubble} dp")
+        row(Item.NAV, "Навигация", navLabels[draft.nav])
+        row(Item.EXTRA, "Дополнительно", if (advanced) "Свернуть" else "Раскрыть")
+        if (advanced) {
+            row(Item.STYLE, "Стиль", styles[draft.style])
+            row(Item.CORNER, "Углы карточек", corners[draft.corner])
+            row(Item.BADGE, "Значки", badges[draft.badge])
+            row(Item.CARD_SURFACE, "Поверхность", surfaces[draft.surface])
+            items.add(uCheck(Item.TAIL, "Хвостики сообщений", draft.tails))
+            items.add(uCheck(Item.ANIMATION, "Отклик карточек", draft.motion, linkAlias = "studioanimation"))
+        }
+        items.add(UItem.asShadow(if (XavierPalette.active) "Изменения видны только в примере до применения."
+            else "При применении текущую тему заменит Xavier Midnight."))
+        items.add(uButton(Item.APPLY, if (XavierPalette.active) "Применить" else "Перейти на Xavier Midnight", accent = true))
+        items.add(uButton(Item.CANCEL, "Отмена"))
+        items.add(uButton(Item.RESET, "Сбросить", linkAlias = "studioreset"))
         items.add(UItem.asShadow())
-        items.add(button(Item.RESET, "Сбросить настройки студии", "По умолчанию"))
     }
-
-    private fun selected(item: Item, default: Int): Int =
-        prefs.getInt(key(item), default).coerceIn(0, options(item).lastIndex)
-
-    private fun key(item: Item): String = when (item) {
-        Item.STYLE -> "style"
-        Item.ACCENT -> "accent"
-        Item.CORNER -> "corner"
-        Item.DENSITY -> "density"
-        Item.BADGE -> "badge"
-        Item.CARD_SURFACE -> "surface"
-        else -> item.name.lowercase()
-    }
-
-    private fun options(item: Item): Array<String> = when (item) {
-        Item.STYLE -> styles
-        Item.ACCENT -> accents
-        Item.CORNER -> corners
-        Item.DENSITY -> densities
-        Item.BADGE -> badges
-        Item.CARD_SURFACE -> surfaces
-        Item.ANIMATION -> arrayOf("Включены", "Выключены")
-        else -> arrayOf("По умолчанию")
-    }
-
-    private fun button(item: Item, title: String, value: String, subtitle: String? = null): UItem =
-        if (subtitle == null) uButton(item, title, value = value, linkAlias = "studio" + item.name.lowercase())
-        else uButton(item, title, value = value, subtext = subtitle, linkAlias = "studio" + item.name.lowercase())
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
-        if (item.id <= 0 || item.id > Item.entries.size) return
-        val selectedItem = Item.entries[item.id - 1]
-        when (selectedItem) {
-            Item.RESET -> {
-                prefs.edit().clear().apply()
-                applyStudio()
+        fun choose(values: Array<String>, index: Int, change: (Int) -> Unit) {
+            showListDialog(item, values, item.text.toString(), index) { change(it); sample?.invalidate() }
+        }
+        when (Item.entries.getOrNull(item.id - 1)) {
+            Item.STYLE -> choose(styles, draft.style) { draft.style = it }
+            Item.ACCENT -> choose(accents, draft.accent) { draft.accent = it }
+            Item.CORNER -> choose(corners, draft.corner) { draft.corner = it }
+            Item.DENSITY -> choose(densities, draft.density) { draft.density = it }
+            Item.BADGE -> choose(badges, draft.badge) { draft.badge = it }
+            Item.CARD_SURFACE -> choose(surfaces, draft.surface) { draft.surface = it }
+            Item.BUBBLE -> choose(arrayOf("12 dp", "18 dp"), listOf(12, 18).indexOf(draft.bubble)) {
+                draft.bubble = if (it == 0) 12 else 18
             }
-            Item.ANIMATION -> {
-                prefs.edit().putBoolean("animations", !prefs.getBoolean("animations", true)).apply()
-                applyStudio()
-            }
+            Item.NAV -> choose(navLabels, draft.nav) { draft.nav = it }
+            Item.CANCEL -> finishFragment()
+            Item.APPLY -> saveDraft()
+            null -> return
             else -> {
-                val values = options(selectedItem)
-                showListDialog(item, values, item.text.toString(), selected(selectedItem, defaultFor(selectedItem))) { index ->
-                    prefs.edit().putInt(key(selectedItem), index).apply()
-                    applyStudio()
+                when (Item.entries[item.id - 1]) {
+                    Item.RESET -> { draft.reset(); resetRequested = true }
+                    Item.EXTRA -> advanced = !advanced
+                    Item.ANIMATION -> draft.motion = !draft.motion
+                    Item.TAIL -> draft.tails = !draft.tails
+                    else -> return
                 }
+                listView.adapter.update(false)
             }
         }
     }
 
-    private fun applyStudio() {
-        if (org.telegram.ui.ActionBar.XavierPalette.active) {
-            Theme.refreshThemeColors()
-        } else {
-            Theme.applyTheme(Theme.getTheme("Dark Blue"), true, false)
+    private fun saveDraft() {
+        val oldDensity = prefs.getInt("density", 1)
+        prefs.edit().putInt("style", draft.style).putInt("accent", draft.accent)
+            .putInt("corner", draft.corner).putInt("density", draft.density)
+            .putInt("badge", draft.badge).putInt("surface", draft.surface)
+            .putBoolean("animations", draft.motion).apply()
+        if (SharedConfig.bubbleRadius != draft.bubble) {
+            SharedConfig.bubbleRadius = draft.bubble
+            MessagesController.getGlobalMainSettings().edit().putInt("bubbleRadius", draft.bubble).apply()
         }
+        if (oldDensity != draft.density || resetRequested) {
+            SharedConfig.setUseThreeLinesLayout(draft.density != 0)
+        }
+        removeMessageTail = !draft.tails
+        if (draft.nav != getMode()) {
+            exteraPreferences.edit().putInt("bottomNavigationBarMode", draft.nav).apply()
+            setMode(draft.nav)
+            ensureSettingsVisibility()
+            notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+        }
+        if (XavierPalette.active) Theme.refreshThemeColors()
+        else Theme.applyTheme(Theme.getTheme("Dark Blue"), true, false)
+        resetRequested = false
         parentLayout.rebuildFragments(REBUILD_FLAG_REBUILD_LAST)
-    }
-
-    private fun defaultFor(item: Item): Int = when (item) {
-        Item.ACCENT, Item.CORNER, Item.DENSITY -> 1
-        Item.CARD_SURFACE -> 2
-        else -> 0
     }
 }

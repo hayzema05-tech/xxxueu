@@ -1,6 +1,7 @@
 package com.exteragram.messenger.preferences
 
 import android.content.Context
+import org.telegram.ui.ActionBar.XavierPalette
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -20,16 +21,15 @@ import kotlin.math.roundToInt
 /** Read the studio values on each adapter refresh, including return from the editor. */
 internal class XavierCards(private val ctx: Context) {
     private val prefs = ctx.getSharedPreferences("xaviergram_interface_studio", Context.MODE_PRIVATE)
-    private val style = prefs.getInt("style", 0)
+    private val style = prefs.getInt("style", 0).coerceIn(0, 3)
     private val surface = prefs.getInt("surface", 2)
     private val badge = prefs.getInt("badge", 0)
     private val animated = prefs.getBoolean("animations", true)
     private val pad = listOf(10, 14, 18).getOrElse(prefs.getInt("density", 1)) { 14 }
-    private val radius = listOf(10, 18, 24, 32).getOrElse(prefs.getInt("corner", 1)) { 18 }
+    private val radius = XavierPalette.corner(style, prefs.getInt("corner", 1).coerceIn(0, 3))
     private val paper = Theme.getColor(Theme.key_windowBackgroundWhite)
     private val ink = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText)
-    private val accent = Color.parseColor(listOf("#9661EE", "#91C4FF", "#00A99C",
-        "#43A661", "#EE842F", "#DA609B", "#83838D").getOrElse(prefs.getInt("accent", 1)) { "#9661EE" })
+    private val accent = XavierPalette.accentColor(prefs.getInt("accent", 1).coerceIn(0, 6))
 
     private fun px(n: Int) = (ctx.resources.displayMetrics.density * n).roundToInt()
     private fun shape(fill: Int, corner: Int, border: Boolean) = GradientDrawable().apply {
@@ -52,12 +52,12 @@ internal class XavierCards(private val ctx: Context) {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(px(pad), px(pad), px(pad), px(pad))
         val tint = when (style) { 1 -> .16f; 2 -> .09f; 3 -> .02f; else -> .065f }
-        val fill = ColorUtils.blendARGB(paper, accent, tint)
+        val fill = if (XavierPalette.active) XavierPalette.cardColor(style) else ColorUtils.blendARGB(paper, accent, tint)
         val bg = shape(ColorUtils.setAlphaComponent(fill, when {
             surface == 3 -> 150
             style == 2 -> 200
             else -> 255
-        }), if (style == 3) radius / 2 else radius, surface == 2 || style == 2)
+        }), radius, surface == 2 || style == 2)
         background = if (animated) RippleDrawable(ColorStateList.valueOf(
             ColorUtils.setAlphaComponent(accent, 50)), bg, null) else bg
         if (surface == 1) elevation = px(2).toFloat()

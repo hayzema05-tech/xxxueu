@@ -413,7 +413,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (filters != null && filters.size() > 1 || hasArchivedChats) {
                 return showFiltersMenu(v, filters, hasArchivedChats);
             }
-            return false;
+            return openSavedFromTabs(v);
         });
         tabs[INDEX_CONTACTS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs[INDEX_CONTACTS].setOnLongClickListener(v -> {
@@ -633,6 +633,22 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     @SuppressLint("ClickableViewAccessibility")
+    private boolean openSavedFromTabs(View anchor) {
+        Bundle args = new Bundle();
+        args.putLong("user_id", getUserConfig().getClientUserId());
+        if (!getMessagesController().checkCanOpenChat(args, this)) return false;
+        presentFragment(new ChatActivity(args));
+        SharedPreferences p = MessagesController.getGlobalMainSettings();
+        if (!p.getBoolean("xavierSavedHintShown", false)) {
+            String hint = "ru".equals(LocaleController.getInstance().getCurrentLocale().getLanguage())
+                    ? "Удерживайте «Чаты», чтобы перейти в Избранное"
+                    : "Hold Chats to access Saved Messages";
+            android.widget.Toast.makeText(anchor.getContext(), hint, android.widget.Toast.LENGTH_SHORT).show();
+            p.edit().putBoolean("xavierSavedHintShown", true).apply();
+        }
+        return true;
+    }
+
     private boolean showFiltersMenu(View v, ArrayList<MessagesController.DialogFilter> filters, boolean hasArchivedChats) {
         ItemOptions options = ItemOptions.makeOptions(this, v);
 
@@ -665,11 +681,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         options.add(R.drawable.msg_saved, LocaleController.getString(R.string.SavedMessages), () -> {
             options.dismiss();
-            Bundle args = new Bundle();
-            args.putLong("user_id", getUserConfig().getClientUserId());
-            if (getMessagesController().checkCanOpenChat(args, this)) {
-                presentFragment(new ChatActivity(args));
-            }
+            openSavedFromTabs(v);
         });
 
         options.addIf(hasArchivedChats, R.drawable.msg_archive, LocaleController.getString(R.string.ArchivedChats), () -> {
