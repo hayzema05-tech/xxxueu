@@ -8,7 +8,7 @@ on:
       - xaviergram-development
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -96,6 +96,20 @@ jobs:
         run: |
           python3 -m pip install --quiet Pillow
           python3 Tools/apply_xaviergram_branding.py
+
+      - name: Persist restored Android source into Xaviergram
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f TMessagesProj/src
+          if ! git diff --cached --quiet; then
+            git commit -m "Import complete Android src tree into Xaviergram"
+            git push origin HEAD:xaviergram-development
+          else
+            echo "Android src tree is already committed."
+          fi
 
       - name: Set up JDK
         uses: actions/setup-java@v4
