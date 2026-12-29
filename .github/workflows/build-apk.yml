@@ -20,19 +20,12 @@ jobs:
           fetch-depth: 1
           submodules: false
 
-      # The repository currently contains .gitmodules but its Git tree has no
-      # gitlink entries (mode 160000). Checkout therefore silently skips them.
       - name: Fetch declared source dependencies
         run: |
           python3 - <<'PY'
-          import configparser
-          import os
-          import subprocess
-
+          import configparser, os, subprocess, shutil
           config = configparser.ConfigParser()
           config.read(".gitmodules")
-
-          # Pin dependencies to the exact revisions in the upstream source tree.
           pinned_commits = {
               "TMessagesProj/jni/td": "022d60202e446ad1287b9fb68e687c8a0760788b",
               "TMessagesProj/jni/tgcalls": "545f5ae599f8282e1ae3f38aaff166d179d75703",
@@ -56,33 +49,19 @@ jobs:
               "TMessagesProj/lib/jlatexmath": "919e50b2f6f64b04b712cdb13d558ff9ecf9c8ed",
               "TMessagesProj_Modules/media": "09b6c97c0d691c50cd4541e1573995d4066d6f5c",
           }
-
           for section in config.sections():
-              path = config.get(section, "path")
-              url = config.get(section, "url")
+              path, url = config.get(section, "path"), config.get(section, "url")
               os.makedirs(os.path.dirname(path), exist_ok=True)
               if not (os.path.isdir(path) and os.path.isdir(os.path.join(path, ".git"))):
-                  if os.path.isdir(path):
-                      import shutil
-                      shutil.rmtree(path)
-                  print(f"Cloning {url} -> {path}")
+                  if os.path.isdir(path): shutil.rmtree(path)
                   subprocess.run(["git", "clone", url, path], check=True)
-
               if path in pinned_commits:
                   revision = pinned_commits[path]
-                  print(f"Checking out pinned revision {revision} for {path}")
                   subprocess.run(["git", "-C", path, "fetch", "--depth", "1", "origin", revision], check=True)
                   subprocess.run(["git", "-C", path, "checkout", "--detach", revision], check=True)
-
-              subprocess.run(
-                  ["git", "-C", path, "submodule", "update", "--init", "--recursive", "--depth", "1"],
-                  check=True,
-              )
+              subprocess.run(["git", "-C", path, "submodule", "update", "--init", "--recursive", "--depth", "1"], check=True)
           PY
 
-      # The repository snapshot contains only a small subset of the upstream source tree.
-      # Restore all missing source files from the pinned upstream revision without overwriting
-      # Xaviergram-specific files already present in this repository.
       - name: Restore missing source files
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/exteraSquad/exteraGram.git /tmp/xaviergram-upstream
@@ -91,6 +70,10 @@ jobs:
             mkdir -p "$path"
             cp -an "/tmp/xaviergram-upstream/$path/." "$path/"
           done
+          # The optional upstream app-icon generator is disabled in our Gradle
+          # script; exclude its source too because its Android IDE SVG classes
+          # are not part of this buildSrc dependency set.
+          rm -f buildSrc/src/main/kotlin/com/exteragram/appicons/GenerateAppIconsTask.kt
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -117,8 +100,6 @@ jobs:
       - name: Install Android build components
         run: |
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;29.0.14206865" "cmake;3.31.1"
-          # AGP resolves compileSdk 37 using the android-37 directory name.
-          # The SDK repository installs the API 37.0 package as android-37.0.
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
@@ -127,14 +108,7 @@ jobs:
       - name: Create temporary signing keystore
         run: |
           mkdir -p TMessagesProj/config
-          keytool -genkeypair -v \
-            -keystore TMessagesProj/config/exteraGram.jks \
-            -storetype JKS \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias xaviergram \
-            -storepass xaviergram123 \
-            -keypass xaviergram123 \
-            -dname "CN=Xaviergram, O=Xaviergram, C=TR"
+          keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias xaviergram -storepass xaviergram123 -keypass xaviergram123 -dname "CN=Xaviergram, O=Xaviergram, C=TR"
 
       - name: Create API configuration from repository secrets
         env:
@@ -152,32 +126,13 @@ jobs:
             echo "SIGNING_KEY_STORE_PASSWORD = xaviergram123"
           } > API_KEYS
 
-      # Compile-only Firebase metadata: keeps the Google Services Gradle task
-      # deterministic without embedding somebody else's Firebase project credentials.
-      # Firebase-backed runtime features require Xaviergram's own project config later.
       - name: Create compile-only Google Services configuration
         run: |
           mkdir -p TMessagesProj
           cat > TMessagesProj/google-services.json <<'JSON'
           {
-            "project_info": {
-              "project_number": "000000000000",
-              "project_id": "xaviergram-build-placeholder",
-              "storage_bucket": "xaviergram-build-placeholder.invalid"
-            },
-            "client": [
-              {
-                "client_info": {
-                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
-                  "android_client_info": {
-                    "package_name": "com.xaviergram.messenger"
-                  }
-                },
-                "api_key": [
-                  { "current_key": "BUILD_ONLY_NOT_A_REAL_API_KEY" }
-                ]
-              }
-            ],
+            "project_info": {"project_number": "000000000000", "project_id": "xaviergram-build-placeholder", "storage_bucket": "xaviergram-build-placeholder.invalid"},
+            "client": [{"client_info": {"mobilesdk_app_id": "1:000000000000:android:0000000000000000", "android_client_info": {"package_name": "com.xaviergram.messenger"}}, "api_key": [{"current_key": "BUILD_ONLY_NOT_A_REAL_API_KEY"}]}],
             "configuration_version": "1"
           }
           JSON
@@ -185,8 +140,7 @@ jobs:
       - name: Build Full ARM64 debug APK
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx4g -XX:MaxMetaspaceSize=1g"
-        run: |
-          gradle --no-daemon --max-workers=2 :TMessagesProj:assembleFullArm64Debug
+        run: gradle --no-daemon --max-workers=2 :TMessagesProj:assembleFullArm64Debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
