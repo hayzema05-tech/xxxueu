@@ -19,10 +19,15 @@ replacements = {
     '<string name="Preferences">exteraGram Preferences</string>':
         '<string name="Preferences">Xaviergram Preferences</string>',
 }
-for old, new in replacements.items():
-    if old not in strings:
-        raise SystemExit(f"Branding anchor not found in {brand_strings}: {old}")
-    strings = strings.replace(old, new, 1)
+# Replace upstream product-name mentions only inside user-visible string values.
+strings = re.sub(
+    r'(<string\\b[^>]*>)([\\s\\S]*?)(</string>)',
+    lambda match: match.group(1) + match.group(2).replace("exteraGram", "Xaviergram").replace("ExteraGram", "Xaviergram") + match.group(3),
+    strings,
+)
+strings = strings.replace("You can find plugins in @exteraPlugins.", "You can find plugins in the Xaviergram plugin catalog.")
+strings = strings.replace("Pick plugins in the catalog or find more in @exteraPlugins.", "Pick plugins in the catalog to discover Xaviergram plugins.")
+strings = strings.replace("If the badge didn't appear, message **@exteraOwner**.", "If the badge didn't appear, contact Xaviergram support.")
 brand_strings.write_text(strings, encoding="utf-8")
 
 # Make the custom launcher mark explicit at the application level.
