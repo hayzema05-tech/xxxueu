@@ -28,7 +28,6 @@ import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
-import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.UItem
@@ -36,7 +35,7 @@ import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.LaunchActivity
 import java.util.ArrayList
 
-class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.NotificationCenterDelegate {
+class MainPreferencesActivity : BasePreferencesActivity {
 
     enum class PreferenceItem {
         HEADER_CELL,
@@ -44,8 +43,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         APPEARANCE_CATEGORY,
         CHATS_CATEGORY,
         PLUGINS_CATEGORY,
-        OTHER_CATEGORY,
-        ;
+        OTHER_CATEGORY;
 
         val id: Int = ordinal + 1
     }
@@ -54,14 +52,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
 
     override fun getTitle(): String = getString(R.string.Preferences)
     override fun needHideTitle(): Boolean = true
-
-    override fun onFragmentCreate(): Boolean {
-        return super.onFragmentCreate()
-    }
-
-    override fun onFragmentDestroy() {
-        super.onFragmentDestroy()
-    }
 
     override fun createView(context: Context): View {
         headerSettingsCell = HeaderSettingsCell(context)
