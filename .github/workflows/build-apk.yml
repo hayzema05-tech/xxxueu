@@ -7,6 +7,10 @@ on:
       - main
       - xaviergram-development
 
+concurrency:
+  group: xaviergram-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
