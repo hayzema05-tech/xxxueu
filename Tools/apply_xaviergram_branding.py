@@ -32,6 +32,8 @@ app_match = re.search(r"<application\b[^>]*>", manifest_source, re.DOTALL)
 if not app_match:
     raise SystemExit("Could not locate the application element in AndroidManifest.xml.")
 app_tag = app_match.group(0)
+if "tools:replace=" not in app_tag:
+    app_tag = app_tag[:-1] + ' tools:replace="android:icon,android:roundIcon">'
 if "android:icon=" not in app_tag:
     app_tag = app_tag[:-1] + ' android:icon="@mipmap/ic_launcher">'
 if "android:roundIcon=" not in app_tag:
