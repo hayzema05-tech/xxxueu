@@ -143,6 +143,36 @@ jobs:
             echo "SIGNING_KEY_STORE_PASSWORD = xaviergram123"
           } > API_KEYS
 
+      # Compile-only Firebase metadata: keeps the Google Services Gradle task
+      # deterministic without embedding somebody else's Firebase project credentials.
+      # Firebase-backed runtime features require Xaviergram's own project config later.
+      - name: Create compile-only Google Services configuration
+        run: |
+          mkdir -p TMessagesProj
+          cat > TMessagesProj/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "xaviergram-build-placeholder",
+              "storage_bucket": "xaviergram-build-placeholder.invalid"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.xaviergram.messenger"
+                  }
+                },
+                "api_key": [
+                  { "current_key": "BUILD_ONLY_NOT_A_REAL_API_KEY" }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
       - name: Build Full ARM64 debug APK
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx4g -XX:MaxMetaspaceSize=1g"
