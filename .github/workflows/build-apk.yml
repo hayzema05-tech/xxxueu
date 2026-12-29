@@ -1,71 +1,59 @@
 name: Build Xaviergram APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - xaviergram-development
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout Xaviergram configuration
+      - name: Checkout Xaviergram source and submodules
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-      - name: Fetch exact ExteraGram source with all submodules
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Set source directory
+        run: echo "SOURCE_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+
+      - name: Generate temporary signing keystore
         run: |
-          git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git upstream
-          git -C upstream checkout b4d852f48f2734a0bee1a74a0939be621612262a
-          git -C upstream submodule update --init --recursive --depth=1
-          cp gradle.properties upstream/gradle.properties
-          mkdir -p upstream/.github/workflows
-          cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
-          echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
-      - name: Generate signing keystore for ExteraGram
-        run: |
-          mkdir -p upstream/TMessagesProj/config
+          mkdir -p TMessagesProj/config
           keytool -genkey -v \
-            -keystore upstream/TMessagesProj/config/exteraGram.jks \
+            -keystore TMessagesProj/config/exteraGram.jks \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -alias xaviergram \
             -storepass xaviergram123 \
             -keypass xaviergram123 \
             -dname "CN=Xaviergram, O=Xaviergram, C=TR"
-      - name: Patch google-services.json for Xaviergram package
-        run: |
-          python3 - <<'PY'
-          import json, copy
-          p = 'upstream/TMessagesProj/google-services.json'
-          with open(p, 'r', encoding='utf-8') as f:
-              d = json.load(f)
-          clients = d.get('client', [])
-          if clients:
-              c2 = copy.deepcopy(clients[0])
-              c2['client_info']['android_client_info']['package_name'] = 'com.xaviergram.messenger'
-              for oc in c2.get('oauth_client', []):
-                  if 'android_info' in oc:
-                      oc['android_info']['package_name'] = 'com.xaviergram.messenger'
-              d['client'].append(c2)
-          with open(p, 'w', encoding='utf-8') as f:
-              json.dump(d, f, indent=2, ensure_ascii=False)
-          PY
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
+
       - name: Install Android build components
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+
       - name: Create API configuration from repository secrets
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -73,27 +61,26 @@ jobs:
         run: |
           test -n "$TELEGRAM_API_ID" || { echo "Missing TELEGRAM_API_ID repository secret"; exit 1; }
           test -n "$TELEGRAM_API_HASH" || { echo "Missing TELEGRAM_API_HASH repository secret"; exit 1; }
-          cd "$SOURCE_DIR"
           {
             echo "APP_ID = $TELEGRAM_API_ID"
             echo "APP_HASH = \"$TELEGRAM_API_HASH\""
-            echo "MAPS_V2_API = \"\""
+            echo 'MAPS_V2_API = ""'
             echo "SIGNING_KEY_PASSWORD = xaviergram123"
             echo "SIGNING_KEY_ALIAS = xaviergram"
             echo "SIGNING_KEY_STORE_PASSWORD = xaviergram123"
           } > API_KEYS
+
       - name: Build Full ARM64 debug APK
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx4g -XX:MaxMetaspaceSize=1g"
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd "$SOURCE_DIR"
           chmod +x ./gradlew
           ./gradlew --no-daemon --max-workers=2 :TMessagesProj:assembleFullArm64Debug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Xaviergram-0.1.0-alpha01-debug-arm64
-          path: upstream/TMessagesProj/build/outputs/apk/**/*.apk
+          path: TMessagesProj/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
