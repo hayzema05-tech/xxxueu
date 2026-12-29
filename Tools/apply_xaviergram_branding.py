@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Apply Xaviergram's user-visible branding after upstream sources are restored."""
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(".")
+gradle = ROOT / "TMessagesProj/build.gradle"
+source = gradle.read_text(encoding="utf-8")
+source = source.replace('config/exteraGram.jks', 'config/xaviergram.jks')
+source = source.replace('"exteraGram-${appTypeFlavorName}', '"Xaviergram-${appTypeFlavorName}')
+gradle.write_text(source, encoding="utf-8")
+
+brand_strings = ROOT / "TMessagesProj/src/main/res/values/extera.xml"
+strings = brand_strings.read_text(encoding="utf-8")
+replacements = {
+    '<string name="exteraAppName" translatable="false">exteraGram</string>':
+        '<string name="exteraAppName" translatable="false">Xaviergram</string>',
+    '<string name="Preferences">exteraGram Preferences</string>':
+        '<string name="Preferences">Xaviergram Preferences</string>',
+}
+for old, new in replacements.items():
+    if old not in strings:
+        raise SystemExit(f"Branding anchor not found in {brand_strings}: {old}")
+    strings = strings.replace(old, new, 1)
+brand_strings.write_text(strings, encoding="utf-8")
+
+# Keep the upstream attribution requirement visible in the app's branding
+# resources; the dedicated About-screen integration will use this text.
+notice = ROOT / "TMessagesProj/src/main/res/values/xaviergram_brand.xml"
+notice.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xaviergram_based_on_notice">Xaviergram is a modified version based on exteraGram. Original project: https://github.com/exteraSquad/exteraGram</string>
+</resources>
+""", encoding="utf-8")
+
+# Distinctive monochrome X mark on black, used by adaptive and legacy launchers.
+from PIL import Image, ImageDraw
+for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96),
+                      ("xxhdpi", 144), ("xxxhdpi", 192)):
+    folder = ROOT / f"TMessagesProj/src/main/res-appicons/mipmap-{density}"
+    folder.mkdir(parents=True, exist_ok=True)
+    im = Image.new("RGB", (size, size), (5, 7, 12))
+    d = ImageDraw.Draw(im)
+    # Geometric X: two broad diagonal ribbons with a narrow central negative space.
+    s = size
+    points = [
+        (int(.17*s), int(.12*s)), (int(.36*s), int(.12*s)),
+        (int(.50*s), int(.36*s)), (int(.64*s), int(.12*s)),
+        (int(.83*s), int(.12*s)), (int(.60*s), int(.50*s)),
+        (int(.83*s), int(.88*s)), (int(.64*s), int(.88*s)),
+        (int(.50*s), int(.64*s)), (int(.36*s), int(.88*s)),
+        (int(.17*s), int(.88*s)), (int(.40*s), int(.50*s)),
+    ]
+    d.polygon(points, fill=(245, 247, 252))
+    for name in ("ic_launcher.webp", "ic_launcher_round.webp"):
+        im.save(folder / name, "WEBP", quality=96, method=6)
+
+adaptive = ROOT / "TMessagesProj/src/main/res-appicons/mipmap-anydpi-v26/ic_launcher.xml"
+adaptive.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/xaviergram_icon_background" />
+    <foreground android:drawable="@drawable/xaviergram_icon_foreground" />
+    <monochrome android:drawable="@drawable/xaviergram_icon_foreground" />
+</adaptive-icon>
+""", encoding="utf-8")
+colors = ROOT / "TMessagesProj/src/main/res-appicons/values/xaviergram_brand_colors.xml"
+colors.parent.mkdir(parents=True, exist_ok=True)
+colors.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="xaviergram_icon_background">#05070C</color>
+</resources>
+""", encoding="utf-8")
+vector = ROOT / "TMessagesProj/src/main/res-appicons/drawable/xaviergram_icon_foreground.xml"
+vector.parent.mkdir(parents=True, exist_ok=True)
+vector.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F5F7FC"
+        android:pathData="M18,13 L39,13 L54,39 L69,13 L90,13 L65,54 L90,95 L69,95 L54,69 L39,95 L18,95 L43,54 Z" />
+</vector>
+""", encoding="utf-8")
+
+print("Xaviergram branding applied: app label, preferences, APK name, keystore path and launcher icons.")
