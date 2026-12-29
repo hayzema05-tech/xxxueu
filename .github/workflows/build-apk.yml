@@ -31,17 +31,31 @@ jobs:
 
           config = configparser.ConfigParser()
           config.read(".gitmodules")
+
+          # Pin dependencies to the revisions used by the upstream source tree.
+          # The media repository's default branch has moved past the layout
+          # expected by settings.gradle, so using its HEAD breaks configuration.
+          pinned_commits = {
+              "TMessagesProj_Modules/media": "09b6c97c0d691c50cd4541e1573995d4066d6f5c",
+          }
+
           for section in config.sections():
               path = config.get(section, "path")
               url = config.get(section, "url")
               os.makedirs(os.path.dirname(path), exist_ok=True)
-              if os.path.isdir(path) and os.listdir(path):
-                  print(f"Already present: {path}")
-              else:
+              if not (os.path.isdir(path) and os.path.isdir(os.path.join(path, ".git"))):
                   if os.path.isdir(path):
-                      os.rmdir(path)
+                      import shutil
+                      shutil.rmtree(path)
                   print(f"Cloning {url} -> {path}")
-                  subprocess.run(["git", "clone", "--depth", "1", url, path], check=True)
+                  subprocess.run(["git", "clone", "--no-checkout", url, path], check=True)
+
+              if path in pinned_commits:
+                  revision = pinned_commits[path]
+                  print(f"Checking out pinned revision {revision} for {path}")
+                  subprocess.run(["git", "-C", path, "fetch", "--depth", "1", "origin", revision], check=True)
+                  subprocess.run(["git", "-C", path, "checkout", "--detach", revision], check=True)
+
               subprocess.run(
                   ["git", "-C", path, "submodule", "update", "--init", "--recursive", "--depth", "1"],
                   check=True,
