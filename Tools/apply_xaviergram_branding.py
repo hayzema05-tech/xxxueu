@@ -28,7 +28,7 @@ brand_strings.write_text(strings, encoding="utf-8")
 # Make the custom launcher mark explicit at the application level.
 manifest = ROOT / "TMessagesProj/src/main/AndroidManifest.xml"
 manifest_source = manifest.read_text(encoding="utf-8")
-app_match = re.search(r"<application\\b[^>]*>", manifest_source, re.DOTALL)
+app_match = re.search(r"<application\b[^>]*>", manifest_source, re.DOTALL)
 if not app_match:
     raise SystemExit("Could not locate the application element in AndroidManifest.xml.")
 app_tag = app_match.group(0)
