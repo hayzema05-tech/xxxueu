@@ -2,6 +2,9 @@ name: Import complete Android source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - xaviergram-development
 
 permissions:
   contents: write
