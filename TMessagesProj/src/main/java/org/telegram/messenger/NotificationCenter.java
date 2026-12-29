@@ -705,6 +705,14 @@ public class NotificationCenter {
                 }
             }
         }
+        if (currentAccount >= 0 && (id == didReceiveNewMessages || id == messagesDidLoad ||
+                id == messagesDeleted || id == replaceMessagesObjects || id == messageReceivedByServer || id == appDidLogout)) {
+            try {
+                com.exteragram.messenger.preferences.XavierLocal.event(currentAccount, id, args);
+            } catch (RuntimeException e) {
+                org.telegram.messenger.FileLog.e(e);
+            }
+        }
         broadcasting++;
         ArrayList<NotificationCenterDelegate> objects = observers.get(id);
         if (objects != null && !objects.isEmpty()) {

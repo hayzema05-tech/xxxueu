@@ -1313,6 +1313,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private class TopView extends FrameLayout {
+        private final com.exteragram.messenger.preferences.ProfileBanner xavierBanner =
+                new com.exteragram.messenger.preferences.ProfileBanner();
 
         private int currentColor;
         private Paint paint = new Paint();
@@ -1484,6 +1486,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (progressToGradient > 0) {
                     backgroundPaint.setAlpha((int) (0xFF * progressToGradient));
                     canvas.drawRect(0, 0, getMeasuredWidth(), y1, backgroundPaint);
+                }
+                if (userId != 0 && userId == getUserConfig().getClientUserId() && Theme.isCurrentThemeDark()) {
+                    xavierBanner.draw(canvas, getMeasuredWidth(), y1, currentAccount);
                 }
                 if (hasEmoji && !capturing) {
                     final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
@@ -12334,6 +12339,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 newString = Emoji.replaceEmoji(newString, nameTextView.getPaint().getFontMetricsInt(), false);
             } catch (Exception ignore) {
             }
+            if (!user.scam && !user.fake) newString = com.exteragram.messenger.preferences.XavierBadge.decorate(currentAccount, user.id, newString);
             if (copyFromChatActivity) {
                 ChatActivity chatActivity = (ChatActivity) prevFragment;
                 BackupImageView fromAvatarImage = chatActivity.avatarContainer.getAvatarImageView();

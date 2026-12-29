@@ -7466,6 +7466,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        if (UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated()) {
+            com.exteragram.messenger.preferences.XavierLocal.INSTANCE.visit(UserConfig.selectedAccount);
+        }
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);

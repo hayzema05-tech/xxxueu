@@ -44,6 +44,14 @@ internal class XavierCards(private val ctx: Context) {
         PreferenceItem.APPEARANCE_CATEGORY.id -> "Стили, иконки и навигация"
         PreferenceItem.OTHER_CATEGORY.id -> "Экспорт и сброс настроек"
         PreferenceItem.PLUGINS_CATEGORY.id -> "Модули и расширения"
+        PreferenceItem.PET.id -> "Погладить и покормить"
+        PreferenceItem.RUN.id -> "Серии и рекорды"
+        PreferenceItem.TASK.id -> "Опыт и награды"
+        PreferenceItem.LIVE.id -> "Активные диалоги"
+        PreferenceItem.GHOST.id -> "Режим призрака"
+        PreferenceItem.LOG.id -> "Удалённые и изменения"
+        PreferenceItem.MORE.id -> "Галочки, язык и данные"
+        PreferenceItem.SERVER.id -> "Требуется релиз"
         else -> "Снег и гирлянда"
     }
 

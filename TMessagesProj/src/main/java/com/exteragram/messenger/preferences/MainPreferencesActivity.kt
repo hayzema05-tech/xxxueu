@@ -41,7 +41,15 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         APPEARANCE_CATEGORY,
         OTHER_CATEGORY,
         PLUGINS_CATEGORY,
-        EFFECTS;
+        EFFECTS,
+        PET,
+        RUN,
+        TASK,
+        LIVE,
+        GHOST,
+        LOG,
+        MORE,
+        SERVER;
 
         val id: Int = ordinal + 1
     }
@@ -63,6 +71,14 @@ class MainPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
         val categories = buildList<UItem> {
+            add(uButton(PreferenceItem.PET, "Питомец", R.drawable.xv_pet, linkAlias = "xavierPET"))
+            add(uButton(PreferenceItem.RUN, "Стрики", R.drawable.xv_fire, linkAlias = "xavierRUN"))
+            add(uButton(PreferenceItem.TASK, "Задания", R.drawable.xv_cup, linkAlias = "xavierTASK"))
+            add(uButton(PreferenceItem.LIVE, "Кто печатает", R.drawable.xv_live, linkAlias = "xavierLIVE"))
+            add(uButton(PreferenceItem.GHOST, "Защита", R.drawable.xv_lock, linkAlias = "xavierGHOST"))
+            add(uButton(PreferenceItem.LOG, "Архив", R.drawable.xv_archive, linkAlias = "xavierLOG"))
+            add(uButton(PreferenceItem.MORE, "Xaviergram", R.drawable.xv_design, linkAlias = "xavierMORE"))
+            add(uButton(PreferenceItem.SERVER, "Онлайн", R.drawable.xv_cloud, linkAlias = "xavierSERVER"))
             add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.xv_settings, linkAlias = "general"))
             add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SettingsChat), R.drawable.xv_chats, linkAlias = "chats"))
             add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.xv_design, linkAlias = "appearance"))
@@ -80,6 +96,14 @@ class MainPreferencesActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id <= 0 || item.id > PreferenceItem.entries.size) return
         when (PreferenceItem.entries[item.id - 1]) {
+            PreferenceItem.PET -> presentFragment(XavierHub(HubPage.PET))
+            PreferenceItem.RUN -> presentFragment(XavierHub(HubPage.RUN))
+            PreferenceItem.TASK -> presentFragment(XavierHub(HubPage.TASK))
+            PreferenceItem.LIVE -> presentFragment(XavierHub(HubPage.LIVE))
+            PreferenceItem.GHOST -> presentFragment(XavierHub(HubPage.GHOST))
+            PreferenceItem.LOG -> presentFragment(XavierHub(HubPage.LOG))
+            PreferenceItem.MORE -> presentFragment(XavierHub(HubPage.MORE))
+            PreferenceItem.SERVER -> presentFragment(XavierHub(HubPage.SERVER))
             PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
             PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())

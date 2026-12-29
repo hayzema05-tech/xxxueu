@@ -144,6 +144,20 @@ public final class XavierPalette {
             key_divider);
         put(colors, 0x00000000,
             key_chats_pinnedOverlay);
+        int[][] targets = {
+            {key_chat_outBubble}, {key_chat_inBubble}, {key_chat_messageTextOut}, {key_chat_messageTextIn},
+            {key_chat_messageLinkIn, key_chat_messageLinkOut}, {key_chat_messagePanelSend, key_chat_messagePanelVoiceBackground},
+            {key_chats_unreadCounter}, {key_chats_name}, {key_chats_message, key_chats_message_threeLines},
+            {key_chat_wallpaper}, {key_windowBackgroundGray, key_windowBackgroundWhite, key_actionBarDefault}
+        };
+        for (int i = 0; i < targets.length; i++) {
+            int override = p.getInt("palette_" + i, 0);
+            if (override != 0) put(colors, override, targets[i]);
+        }
+        if (p.getInt("palette_6", 0) != 0) {
+            colors.put(key_chats_unreadCounterText, androidx.core.graphics.ColorUtils.calculateLuminance(
+                colors.get(key_chats_unreadCounter)) > .4 ? 0xff071322 : 0xffffffff);
+        }
         colors.delete(key_chat_outBubbleGradient1);
         colors.delete(key_chat_outBubbleGradient2);
         colors.delete(key_chat_outBubbleGradient3);

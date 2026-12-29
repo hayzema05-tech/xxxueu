@@ -26,7 +26,7 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
     // Keep the original ordinals and aliases for existing links.
     private enum class Item {
         STYLE, ACCENT, CORNER, DENSITY, BADGE, CARD_SURFACE, ANIMATION, RESET,
-        BUBBLE, NAV, TAIL, EXTRA, APPLY, CANCEL
+        BUBBLE, NAV, TAIL, EXTRA, APPLY, CANCEL, PALETTE
     }
 
     private val prefs by lazy {
@@ -42,8 +42,15 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
 
     override fun getTitle(): String = "Дизайн Xaviergram"
 
+    private var imported: StudioDraft? = null
+
+    internal fun previewCode(data: StudioDraft): InterfaceStudioActivity {
+        imported = data
+        return this
+    }
+
     private val draft by lazy {
-        StudioDraft(
+        imported ?: StudioDraft(
             style = prefs.getInt("style", 0).coerceIn(0, 3),
             accent = prefs.getInt("accent", 1).coerceIn(0, 6),
             corner = prefs.getInt("corner", 1).coerceIn(0, 3),
@@ -70,6 +77,7 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
         row(Item.DENSITY, "Плотность", densities[draft.density])
         row(Item.BUBBLE, "Радиус облачков", "${draft.bubble} dp")
         row(Item.NAV, "Навигация", navLabels[draft.nav])
+        items.add(uButton(Item.PALETTE, "Палитра элементов", linkAlias = "xavierPalette"))
         row(Item.EXTRA, "Дополнительно", if (advanced) "Свернуть" else "Раскрыть")
         if (advanced) {
             row(Item.STYLE, "Стиль", styles[draft.style])
@@ -102,6 +110,7 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
                 draft.bubble = if (it == 0) 12 else 18
             }
             Item.NAV -> choose(navLabels, draft.nav) { draft.nav = it }
+            Item.PALETTE -> presentFragment(MidnightColors())
             Item.CANCEL -> finishFragment()
             Item.APPLY -> saveDraft()
             null -> return
@@ -128,7 +137,7 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
             SharedConfig.bubbleRadius = draft.bubble
             MessagesController.getGlobalMainSettings().edit().putInt("bubbleRadius", draft.bubble).apply()
         }
-        if (oldDensity != draft.density || resetRequested) {
+        if (oldDensity != draft.density || resetRequested || imported != null) {
             SharedConfig.setUseThreeLinesLayout(draft.density != 0)
         }
         removeMessageTail = !draft.tails
