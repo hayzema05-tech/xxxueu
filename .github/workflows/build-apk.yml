@@ -14,11 +14,39 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout Xaviergram source and submodules
+      - name: Checkout Xaviergram source
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          submodules: recursive
+          submodules: false
+
+      # The repository currently contains .gitmodules but its Git tree has no
+      # gitlink entries (mode 160000). Checkout therefore silently skips them.
+      - name: Fetch declared source dependencies
+        run: |
+          python3 - <<'PY'
+          import configparser
+          import os
+          import subprocess
+
+          config = configparser.ConfigParser()
+          config.read(".gitmodules")
+          for section in config.sections():
+              path = config.get(section, "path")
+              url = config.get(section, "url")
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              if os.path.isdir(path) and os.listdir(path):
+                  print(f"Already present: {path}")
+              else:
+                  if os.path.isdir(path):
+                      os.rmdir(path)
+                  print(f"Cloning {url} -> {path}")
+                  subprocess.run(["git", "clone", "--depth", "1", url, path], check=True)
+              subprocess.run(
+                  ["git", "-C", path, "submodule", "update", "--init", "--recursive", "--depth", "1"],
+                  check=True,
+              )
+          PY
 
       - name: Set up JDK
         uses: actions/setup-java@v4
