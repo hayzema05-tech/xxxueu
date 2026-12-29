@@ -15,16 +15,11 @@
 package com.exteragram.messenger.preferences
 
 import android.content.Context
-import android.view.HapticFeedbackConstants
 import android.view.View
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
-import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
-import com.exteragram.messenger.useSystemIconShape
-import com.exteragram.messenger.utils.addIf
-import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
@@ -33,17 +28,16 @@ import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.LaunchActivity
+import org.telegram.ui.PrivacySettingsActivity
 import java.util.ArrayList
 
 class MainPreferencesActivity : BasePreferencesActivity() {
 
     enum class PreferenceItem {
         HEADER_CELL,
-        GENERAL_CATEGORY,
         APPEARANCE_CATEGORY,
-        CHATS_CATEGORY,
-        PLUGINS_CATEGORY,
-        OTHER_CATEGORY;
+        PRIVACY_CATEGORY,
+        PLUGINS_CATEGORY;
 
         val id: Int = ordinal + 1
     }
@@ -64,32 +58,22 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
-        items.add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.msg_media, linkAlias = "general"))
         items.add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.msg_theme, linkAlias = "appearance"))
-        items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
+        items.add(uButton(PreferenceItem.PRIVACY_CATEGORY, getString(R.string.PrivacySettings), R.drawable.msg_fave, linkAlias = "privacy"))
         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
-        items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
         items.add(UItem.asShadow())
-
-        items.add(UItem.asHeader("Xaviergram"))
-        items.add(UItem.asShadow("Сообщество, сайт и другие ссылки появятся после запуска проекта."))
-
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id <= 0 || item.id > PreferenceItem.entries.size) return
-        val clickedItem = PreferenceItem.entries[item.id - 1]
-        when (clickedItem) {
+        when (PreferenceItem.entries[item.id - 1]) {
             PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
-            PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
             PreferenceItem.APPEARANCE_CATEGORY -> presentFragment(AppearancePreferencesActivity())
-            PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
+            PreferenceItem.PRIVACY_CATEGORY -> presentFragment(PrivacySettingsActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
-            PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
         }
     }
 
     override fun getListTopPadding(topInset: Int): Int =
         topInset + ActionBar.getCurrentActionBarHeight() - AndroidUtilities.dp(20f)
-
 }
