@@ -5,8 +5,8 @@
 <h1 align="center">Xaviergram</h1>
 
 <p align="center">
-  An independent Android Telegram client project focused on a distinctive interface,
-  privacy controls and extensive customization.
+  A community-developed Android Telegram client based on the ExteraGram and Telegram for Android codebases,
+  with original Xaviergram branding and a roadmap for extensive customization.
 </p>
 
 <p align="center">
@@ -15,10 +15,12 @@
 
 ## Project status
 
-Xaviergram is under active development. The current repository contains the Android client
-codebase and its build configuration. Planned interface and feature work is being introduced
-incrementally; a feature should not be considered available until it has been implemented and
-verified in a build.
+Xaviergram is under active development. The current working build is a branded baseline; planned
+interface and feature work is being introduced incrementally. A feature should not be considered
+available until it has been implemented and verified in a build.
+
+Xaviergram is a modified version based on exteraGram. Original project:
+https://github.com/exteraSquad/exteraGram.
 
 ## Development direction
 
