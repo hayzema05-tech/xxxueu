@@ -244,15 +244,19 @@ public final class AppIconPreviewLoader {
         try {
             Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(result);
-            int inset = size / 4;
-            Rect bounds = new Rect(-inset, -inset, size + inset, size + inset);
-
-            if (icon.isBackgroundColor()) {
-                canvas.drawColor(ContextCompat.getColor(ApplicationLoader.applicationContext, icon.getBackground()));
+            if (icon.foreground == 0) {
+                // Xaviergram custom icons are complete images, not layered foreground/background artwork.
+                draw(canvas, icon.getBackground(), new Rect(0, 0, size, size));
             } else {
-                draw(canvas, icon.getBackground(), bounds);
+                int inset = size / 4;
+                Rect bounds = new Rect(-inset, -inset, size + inset, size + inset);
+                if (icon.isBackgroundColor()) {
+                    canvas.drawColor(ContextCompat.getColor(ApplicationLoader.applicationContext, icon.getBackground()));
+                } else {
+                    draw(canvas, icon.getBackground(), bounds);
+                }
+                draw(canvas, icon.getForeground(), bounds);
             }
-            draw(canvas, icon.getForeground(), bounds);
             return result;
         } catch (Throwable e) {
             FileLog.e(e);
