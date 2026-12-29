@@ -2,9 +2,6 @@ name: Import complete Android source
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - xaviergram-development
 
 concurrency:
   group: xaviergram-${{ github.workflow }}-${{ github.ref }}
