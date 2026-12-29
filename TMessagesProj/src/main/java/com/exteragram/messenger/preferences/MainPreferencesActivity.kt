@@ -20,6 +20,7 @@ import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
+import com.exteragram.messenger.utils.addIf
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
