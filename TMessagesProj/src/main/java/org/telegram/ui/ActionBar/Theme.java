@@ -4193,6 +4193,12 @@ public class Theme {
         try {
             final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
 
+            // Use navy once on a fresh or previously unconfigured installation.
+            if (!preferences.contains("xavierNavyInitialized")) {
+                SharedPreferences.Editor initial = preferences.edit().putBoolean("xavierNavyInitialized", true);
+                if ("Blue".equals(preferences.getString("theme", "Blue"))) initial.putString("theme", "Dark Blue");
+                initial.apply();
+            }
             String theme = preferences.getString("theme", null);
             if ("Default".equals(theme)) {
                 applyingTheme = themesDict.get("Blue");
@@ -4202,7 +4208,7 @@ public class Theme {
                 applyingTheme.currentAccentId = 9;
             } else if (theme != null) {
                 applyingTheme = themesDict.get(theme);
-                if (applyingTheme != null && !themeConfig.contains("lastDayTheme")) {
+                if (applyingTheme != null && applyingTheme != themeDarkBlue && !themeConfig.contains("lastDayTheme")) {
                     SharedPreferences.Editor editor = themeConfig.edit();
                     editor.putString("lastDayTheme", applyingTheme.getKey());
                     editor.apply();
@@ -6293,6 +6299,7 @@ public class Theme {
         applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
+        XavierPalette.install(colors, currentTheme == themesDict.get("Dark Blue"));
         currentColors = colors;
         if (!messages) {
             boolean async = !(LaunchActivity.getLastFragment() instanceof ChatActivity);

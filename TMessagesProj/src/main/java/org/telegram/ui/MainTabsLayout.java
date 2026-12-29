@@ -384,6 +384,16 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (org.telegram.ui.ActionBar.XavierPalette.active) {
+            for (int i = 0; i < getChildCount(); i++) {
+                if (!(getChildAt(i) instanceof GlassTabView tab) || !isViewVisible(tab)) continue;
+                float corner = tab.isTabSelected() ? tab.getHeight() * .5f : dp(org.telegram.ui.ActionBar.XavierPalette.radius * .64f);
+                navyTabPaint.setColor(tab.isTabSelected() ? 0xff294b70 : org.telegram.ui.ActionBar.XavierPalette.card);
+                canvas.drawRoundRect(tab.getX() + dp(1), tab.getY() + dp(1),
+                        tab.getX() + tab.getWidth() - dp(1), tab.getY() + tab.getHeight() - dp(1),
+                        corner, corner, navyTabPaint);
+            }
+        }
         if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
@@ -404,6 +414,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
     }
 
 
+    private final Paint navyTabPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint dividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final SpringAnimation scaleX = new SpringAnimation(this, DynamicAnimation.SCALE_X, 1f);

@@ -63,13 +63,13 @@ class MainPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
         val categories = buildList<UItem> {
-            add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.msg_settings, linkAlias = "general"))
-            add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SettingsChat), R.drawable.msg_discussion, linkAlias = "chats"))
-            add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.msg_theme, linkAlias = "appearance"))
-            add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_archive, linkAlias = "other"))
-            if (PluginsController.isPluginEngineSupported()) add(uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
+            add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.xv_settings, linkAlias = "general"))
+            add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SettingsChat), R.drawable.xv_chats, linkAlias = "chats"))
+            add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.xv_design, linkAlias = "appearance"))
+            add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.xv_archive, linkAlias = "other"))
+            if (PluginsController.isPluginEngineSupported()) add(uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.xv_plug, linkAlias = "plugins"))
             add(uButton(PreferenceItem.EFFECTS, if (xavierRussian) "Эффекты" else "Effects",
-                R.drawable.msg_fave, linkAlias = "xavierEffects"))
+                R.drawable.xv_effects, linkAlias = "xavierEffects"))
         }
         XavierCards(headerSettingsCell.context).rows(categories) { item, view ->
             onClick(item, view, 0, 0f, 0f)

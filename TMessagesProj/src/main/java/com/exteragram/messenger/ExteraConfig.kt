@@ -236,7 +236,7 @@ var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()
 
 // Icon Packs
-var iconPack by EnumPref(IconPackType.DEFAULT)
+var iconPack by EnumPref(IconPackType.SOLAR)
 var editingIconPackId by NullableStringPref(null)
 
 // Appearance
@@ -502,7 +502,7 @@ fun loadConfig() {
     synchronized(sync) {
         if (configLoaded) return
 
-        setMode(preferences.getInt("bottomNavigationBarMode", SHOW))
+        setMode(preferences.getInt("bottomNavigationBarMode", com.exteragram.messenger.config.FLOATING))
 
         loadIconPacksLayout()
 

@@ -728,10 +728,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     }
 
     public enum TabAnimation {
-        CONTACTS(R.raw.tab_contacts, R.drawable.tabs_contact_active_24, R.drawable.tabs_contacts_24, -1, -1),
-        CALLS(R.raw.tab_calls, R.drawable.tabs_calls_active_24, R.drawable.tabs_calls_24, -1, -1),
-        CHATS(R.raw.tab_chats, R.drawable.tabs_chats_active_24, R.drawable.tabs_chats_24, -1, -1),
-        SETTINGS(R.raw.tab_settings, R.drawable.filled_profile_settings, R.drawable.outline_profile_settings, -1, -1),
+        CONTACTS(0, R.drawable.xv_contacts_on, R.drawable.xv_contacts, -1, -1),
+        CALLS(0, R.drawable.xv_calls_on, R.drawable.xv_calls, -1, -1),
+        CHATS(0, R.drawable.xv_chats_on, R.drawable.xv_chats, -1, -1),
+        SETTINGS(0, R.drawable.xv_settings_on, R.drawable.xv_settings, -1, -1),
         FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),
 
         CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),

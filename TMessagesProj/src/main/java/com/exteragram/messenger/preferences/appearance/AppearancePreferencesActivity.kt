@@ -200,7 +200,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
 
         items.add(uButton(AppearanceItem.APP_NAVIGATION_SETTINGS, getString(R.string.AppNavigation), R.drawable.msg_newphone, subtext = getString(R.string.AppNavigationInfo), linkAlias = "appNavigationSettings"))
-        items.add(uButton(AppearanceItem.INTERFACE_STUDIO, "Xaviergram Customization Studio", R.drawable.menu_edit_appearance, subtext = "4 стиля и параметры карточек, цветов и бейджей", linkAlias = "interfaceStudio"))
+        items.add(uButton(AppearanceItem.INTERFACE_STUDIO, "Дизайн Xaviergram", R.drawable.xv_design, subtext = "Стиль, палитра и оформление чатов", linkAlias = "interfaceStudio"))
         items.add(uButton(AppearanceItem.APP_ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance, subtext = AppIconController.getSelectedIcon().getTitle(), linkAlias = "appIcon")
             .onBind { view ->
                 if (view !is TextCell) return@onBind

@@ -3637,10 +3637,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     public void setSections() {
-        setSections(dp(12), dp(ExteraConfig.getSectionRadiusDp()), false);
+        setSections(dp(12), dp(org.telegram.ui.ActionBar.XavierPalette.active ? org.telegram.ui.ActionBar.XavierPalette.radius : ExteraConfig.getSectionRadiusDp()), false);
     }
     public void setSections(boolean topPadding) {
-        setSections(dp(12), dp(ExteraConfig.getSectionRadiusDp()), topPadding);
+        setSections(dp(12), dp(org.telegram.ui.ActionBar.XavierPalette.active ? org.telegram.ui.ActionBar.XavierPalette.radius : ExteraConfig.getSectionRadiusDp()), topPadding);
     }
     public void setSections(int padding, float roundRadius, boolean topPadding) {
         final Utilities.CallbackReturn<View, Boolean> isSectionView =

@@ -7,6 +7,8 @@ package com.exteragram.messenger.preferences
 
 import android.content.Context
 import android.view.View
+import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
@@ -31,15 +33,15 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
     private val badges = arrayOf("Заливка", "Контур", "Мягкая плашка", "Минималистичные")
     private val surfaces = arrayOf("Плоские", "Приподнятые", "С границей", "Полупрозрачные")
 
-    override fun getTitle(): String = "Xaviergram Customization Studio"
+    override fun getTitle(): String = "Дизайн Xaviergram"
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asHeader("Тип интерфейса"))
         items.add(button(Item.STYLE, "Стиль интерфейса", styles[selected(Item.STYLE, 0)], "Выбери одну из четырёх визуальных систем"))
-        items.add(UItem.asShadow("Каждый стиль имеет собственные параметры оформления."))
+        items.add(UItem.asShadow("Выбор стиля включает тёмно-синюю тему Xaviergram. Вернуться к другой теме можно в настройках чатов."))
 
         items.add(UItem.asHeader("Цветовая система"))
-        items.add(button(Item.ACCENT, "Акцентный цвет", accents[selected(Item.ACCENT, 0)]))
+        items.add(button(Item.ACCENT, "Акцентный цвет", accents[selected(Item.ACCENT, 1)]))
         items.add(UItem.asShadow("Цвет применяется к активным элементам, выделениям и бейджам."))
 
         items.add(UItem.asHeader("Карточки и панели"))
@@ -49,10 +51,10 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader("Бейджи"))
         items.add(button(Item.BADGE, "Стиль бейджей", badges[selected(Item.BADGE, 0)]))
-        items.add(UItem.asShadow("Статусы, счётчики, NEW, BETA и метки функций."))
+        items.add(UItem.asShadow("Оформление значков на карточках настроек."))
 
         items.add(UItem.asHeader("Анимации"))
-        items.add(button(Item.ANIMATION, "Анимации интерфейса", if (prefs.getBoolean("animations", true)) "Включены" else "Выключены"))
+        items.add(button(Item.ANIMATION, "Отклик карточек при нажатии", if (prefs.getBoolean("animations", true)) "Включены" else "Выключены"))
         items.add(UItem.asShadow())
         items.add(button(Item.RESET, "Сбросить настройки студии", "По умолчанию"))
     }
@@ -91,24 +93,33 @@ class InterfaceStudioActivity : BasePreferencesActivity() {
         when (selectedItem) {
             Item.RESET -> {
                 prefs.edit().clear().apply()
-                listView.adapter.update(true)
+                applyStudio()
             }
             Item.ANIMATION -> {
                 prefs.edit().putBoolean("animations", !prefs.getBoolean("animations", true)).apply()
-                listView.adapter.update(true)
+                applyStudio()
             }
             else -> {
                 val values = options(selectedItem)
                 showListDialog(item, values, item.text.toString(), selected(selectedItem, defaultFor(selectedItem))) { index ->
                     prefs.edit().putInt(key(selectedItem), index).apply()
-                    listView.adapter.update(true)
+                    applyStudio()
                 }
             }
         }
     }
 
+    private fun applyStudio() {
+        if (org.telegram.ui.ActionBar.XavierPalette.active) {
+            Theme.refreshThemeColors()
+        } else {
+            Theme.applyTheme(Theme.getTheme("Dark Blue"), true, false)
+        }
+        parentLayout.rebuildFragments(REBUILD_FLAG_REBUILD_LAST)
+    }
+
     private fun defaultFor(item: Item): Int = when (item) {
-        Item.CORNER, Item.DENSITY -> 1
+        Item.ACCENT, Item.CORNER, Item.DENSITY -> 1
         Item.CARD_SURFACE -> 2
         else -> 0
     }

@@ -136,7 +136,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         MessagesController.getGlobalMainSettings().edit().putLong("intro_crashed_time", System.currentTimeMillis()).apply();
 
         titles = new CharSequence[]{
-                LocaleController.getString(R.string.AppName),
+                "Xaviergram",
                 LocaleController.getString(R.string.Page2Title),
                 LocaleController.getString(R.string.Page3Title),
                 LocaleController.getString(R.string.Page5Title),
@@ -144,7 +144,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 LocaleController.getString(R.string.Page6Title)
         };
         messages = new String[]{
-                LocaleController.getString(R.string.Page1Message),
+                "ru".equals(LocaleController.getInstance().getCurrentLocale().getLanguage())
+                        ? "Telegram с гибкими настройками интерфейса" : "Telegram with a customizable interface",
                 LocaleController.getString(R.string.Page2Message),
                 LocaleController.getString(R.string.Page3Message),
                 LocaleController.getString(R.string.Page5Message),
@@ -215,7 +216,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
             // TODO: Generify this part, currently it's a clone of another theme switch toggle
             String dayThemeName = "Blue";
-            String nightThemeName = "Night";
+            String nightThemeName = "Dark Blue";
 
             Theme.ThemeInfo themeInfo;
             boolean toDark;
@@ -288,6 +289,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             }
         });
 
+        final android.widget.ImageView navyMark = new android.widget.ImageView(context);
+        navyMark.setImageResource(R.drawable.xv_launch);
+        textureView.setAlpha(0f);
+        frameLayout2.addView(navyMark, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
         viewPager = new ViewPager(context);
         viewPager.setAdapter(new IntroAdapter());
         viewPager.setPageMargin(0);
@@ -296,6 +301,9 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                float firstPage = 1f - Math.min(1f, position + positionOffset);
+                navyMark.setAlpha(firstPage);
+                textureView.setAlpha(1f - firstPage);
                 bottomPages.setPageOffset(position, positionOffset);
 
                 float width = viewPager.getMeasuredWidth();

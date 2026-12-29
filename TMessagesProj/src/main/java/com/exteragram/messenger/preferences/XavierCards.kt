@@ -28,14 +28,14 @@ internal class XavierCards(private val ctx: Context) {
     private val radius = listOf(10, 18, 24, 32).getOrElse(prefs.getInt("corner", 1)) { 18 }
     private val paper = Theme.getColor(Theme.key_windowBackgroundWhite)
     private val ink = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText)
-    private val accent = Color.parseColor(listOf("#9661EE", "#4188EE", "#00A99C",
-        "#43A661", "#EE842F", "#DA609B", "#83838D").getOrElse(prefs.getInt("accent", 0)) { "#9661EE" })
+    private val accent = Color.parseColor(listOf("#9661EE", "#91C4FF", "#00A99C",
+        "#43A661", "#EE842F", "#DA609B", "#83838D").getOrElse(prefs.getInt("accent", 1)) { "#9661EE" })
 
     private fun px(n: Int) = (ctx.resources.displayMetrics.density * n).roundToInt()
     private fun shape(fill: Int, corner: Int, border: Boolean) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = px(corner).toFloat()
-        if (border) setStroke(px(1), ColorUtils.setAlphaComponent(accent, 86))
+        if (border) setStroke(px(1), ColorUtils.setAlphaComponent(accent, 45))
     }
 
     private fun hint(id: Int): String = when (id) {

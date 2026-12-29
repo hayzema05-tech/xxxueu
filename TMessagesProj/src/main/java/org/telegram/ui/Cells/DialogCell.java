@@ -705,6 +705,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
     private int drawScam;
 
+    private final Paint xavierCard = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean isSelected;
 
     private RectF rect = new RectF();
@@ -4302,6 +4303,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             gtx += translationX;
         }
 
+        final boolean navyRow = org.telegram.ui.ActionBar.XavierPalette.active && parentFragment != null
+                && currentDialogFolderId == 0 && !isTopic && customDialog == null;
+        if (navyRow && rightFragmentOpenedProgress < 1f) {
+            float r = dp(org.telegram.ui.ActionBar.XavierPalette.radius * 0.65f);
+            int gap = dp(org.telegram.ui.ActionBar.XavierPalette.gap);
+            xavierCard.setColor(org.telegram.ui.ActionBar.XavierPalette.card);
+            xavierCard.setAlpha((int) (xavierCard.getAlpha() * (1f - rightFragmentOpenedProgress)));
+            canvas.drawRoundRect(dp(6), gap + collapseOffset - translateY,
+                    getMeasuredWidth() - dp(6), getMeasuredHeight() - gap + collapseOffset - translateY,
+                    r, r, xavierCard);
+        }
         float cornersRadius = dp(8) * cornerProgress;
         if (isSelected) {
             rect.set(0, 0, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress));
@@ -5105,7 +5117,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             canvas.restore();
         }
 
-        if (useSeparator) {
+        if (useSeparator && !navyRow) {
             int left;
             if (fullSeparator || currentDialogFolderId != 0 && archiveHidden && !fullSeparator2 || fullSeparator2 && !archiveHidden) {
                 left = 0;
