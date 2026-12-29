@@ -52,7 +52,6 @@ class TelegramBuildAppPlugin : Plugin<Project> {
             (variant as ApplicationVariant).outputs.forEach { output ->
                 output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
                 if (telegramApp.apkName.isPresent) {
-                    output.outputFileName.set(telegramApp.apkName)
                 }
             }
         }
