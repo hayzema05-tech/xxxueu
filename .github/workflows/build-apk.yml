@@ -96,6 +96,23 @@ jobs:
           manifest.write_text(updated)
           PY
 
+      - name: Remove conflicting upstream debug launcher icons
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("TMessagesProj/config/debug/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit(f"Expected upstream debug manifest not found: {manifest}")
+          source = manifest.read_text(encoding="utf-8")
+          source, icon_count = re.subn(r'\\s+android:icon="[^"]*"', "", source, count=1)
+          source, round_count = re.subn(r'\\s+android:roundIcon="[^"]*"', "", source, count=1)
+          if icon_count != 1 or round_count != 1:
+              raise SystemExit(f"Expected to remove one debug icon and roundIcon; got {icon_count}, {round_count}")
+          manifest.write_text(source, encoding="utf-8")
+          print("Removed upstream debug icon overrides; Xaviergram launcher icons remain authoritative.")
+          PY
+
       - name: Apply Xaviergram branding
         run: |
           python3 -m pip install --quiet Pillow
