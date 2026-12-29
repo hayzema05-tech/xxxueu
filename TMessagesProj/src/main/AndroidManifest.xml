@@ -115,7 +115,9 @@
         android:requestLegacyExternalStorage="true"
         android:preserveLegacyExternalStorage="true"
         android:allowAudioPlaybackCapture="true"
-        tools:replace="android:supportsRtl"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        tools:replace="android:supportsRtl,android:icon,android:roundIcon"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true">
 
