@@ -102,6 +102,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.4.1'
+          validate-wrappers: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
