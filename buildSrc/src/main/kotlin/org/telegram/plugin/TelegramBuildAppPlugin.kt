@@ -52,8 +52,15 @@ class TelegramBuildAppPlugin : Plugin<Project> {
 
         androidComponents.onVariants { variant ->
             val flavor = variant.productFlavors.single { it.first == "minApi" }.second
-            val abiVersionCode = ABI_VERSION_CODES[flavor]
-                ?: error("No version code digit for flavor '$flavor' in ${project.path}")
+            val abiVersionCode = ABI_VERSION_CODES[flavor] ?: when (flavor) {
+                "armv7" -> 1
+                "x86" -> 2
+                "arm64" -> 5
+                "x64" -> 6
+                "afat", "beta" -> 9
+                "bundleAfat" -> 1
+                else -> error("Unsupported minApi flavor '$flavor' in ${project.path}; known flavors: ${ABI_VERSION_CODES.keys}")
+            }
             val baseVersionCode = project.extensions.getByType(ApplicationExtension::class.java)
                 .defaultConfig.versionCode
                 ?: error("defaultConfig.versionCode is not set in ${project.path}")
