@@ -21,7 +21,7 @@ replacements = {
 }
 # Replace upstream product-name mentions only inside user-visible string values.
 strings = re.sub(
-    r'(<string\\b[^>]*>)([\\s\\S]*?)(</string>)',
+    r'(<string\b[^>]*>)([\s\S]*?)(</string>)',
     lambda match: match.group(1) + match.group(2).replace("exteraGram", "Xaviergram").replace("ExteraGram", "Xaviergram") + match.group(3),
     strings,
 )
