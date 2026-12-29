@@ -80,6 +80,16 @@ jobs:
               )
           PY
 
+      # The uploaded source snapshot omitted the native JNI/CMake source tree.
+      # Restore it from the exact upstream revision while preserving local prebuilt archives
+      # and the already pinned submodule checkouts.
+      - name: Restore native source files
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/exteraSquad/exteraGram.git /tmp/xaviergram-native-source
+          git -C /tmp/xaviergram-native-source checkout --detach b4d852f48f2734a0bee1a74a0939be621612262a
+          mkdir -p TMessagesProj/jni
+          cp -an /tmp/xaviergram-native-source/TMessagesProj/jni/. TMessagesProj/jni/
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
