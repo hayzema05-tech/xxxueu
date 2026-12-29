@@ -21,7 +21,7 @@ class MidnightColors : BasePreferencesActivity() {
     private val tones = listOf("FFFFFF","101522","26334B","916DFF","BC9FFF","5EBBFF","3C76DF","55DACC",
         "8BE17D","FADD62","FF995E","FF667E","E487CC","0A182F","101F34","274B74","243154","143E42","402441")
     private val prefs by lazy { context.getSharedPreferences("xaviergram_interface_studio", Context.MODE_PRIVATE) }
-    private val colors by lazy { IntArray(labels.size) { prefs.getInt("palette_" + it, 0) } }
+    private val selections by lazy { IntArray(labels.size) { prefs.getInt("palette_" + it, 0) } }
     private fun px(i: Int) = (context.resources.displayMetrics.density * i).roundToInt()
     override fun getTitle() = "Палитра Midnight"
 
@@ -35,22 +35,20 @@ class MidnightColors : BasePreferencesActivity() {
                 text = if (pos == 0) "Авто" else ""
                 contentDescription = if (pos == 0) "Авто" else "#" + tones[pos - 1]
                 setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
-                isSelected = colors[index] == color
+                isSelected = selections[index] == color
                 background = GradientDrawable().apply {
                     cornerRadius = px(20).toFloat()
                     setColor(if (pos == 0) Theme.getColor(Theme.key_windowBackgroundWhite) else color)
-                    if (colors[index] == color) setStroke(px(3), if (color == Color.WHITE) Color.BLUE else 0xff93c5ff.toInt())
+                    if (selections[index] == color) setStroke(px(3), if (color == Color.WHITE) Color.BLUE else 0xff93c5ff.toInt())
                 }
                 setOnClickListener {
-                    colors[index] = color
-                    val scroll = line.parent as HorizontalScrollView
-                    val x = scroll.scrollX
-                    val replacement = (strip(index) as HorizontalScrollView)
-                    val next = replacement.getChildAt(0)
-                    replacement.removeAllViews()
-                    scroll.removeAllViews()
-                    scroll.addView(next)
-                    scroll.post { scroll.scrollTo(x, 0) }
+                    selections[index] = color
+                    for (i in 0 until line.childCount) {
+                        val view = line.getChildAt(i)
+                        view.isSelected = i == pos
+                        (view.background as GradientDrawable).setStroke(if (i == pos) px(3) else 0,
+                            if (values[i] == Color.WHITE) Color.BLUE else 0xff93c5ff.toInt())
+                    }
                 }
             }
             line.addView(chip, LinearLayout.LayoutParams(px(if (pos == 0) 62 else 40), px(40)).apply { setMargins(px(4), px(4), px(4), px(4)) })
@@ -74,13 +72,13 @@ class MidnightColors : BasePreferencesActivity() {
         when (item.id) {
             1 -> {
                 val editor = prefs.edit()
-                colors.forEachIndexed { i, value -> editor.putInt("palette_" + i, value) }
+                selections.forEachIndexed { i, value -> editor.putInt("palette_" + i, value) }
                 editor.apply()
                 if (XavierPalette.active) Theme.refreshThemeColors()
                 else Theme.applyTheme(Theme.getTheme("Dark Blue"), true, false)
                 parentLayout.rebuildFragments(REBUILD_FLAG_REBUILD_LAST)
             }
-            2 -> { colors.fill(0); listView.adapter.update(false) }
+            2 -> { selections.fill(0); listView.adapter.update(false) }
             3 -> finishFragment()
         }
     }

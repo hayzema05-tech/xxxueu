@@ -42,6 +42,7 @@ class XavierHub(private val page: HubPage = HubPage.MORE) : BasePreferencesActiv
     private var query = ""
     private var filter = 0
     private var limit = 30
+    private var details = false
     private var loading = false
     private var failed = false
     private var entries: List<LocalHistory.Entry> = emptyList()
@@ -107,6 +108,45 @@ class XavierHub(private val page: HubPage = HubPage.MORE) : BasePreferencesActiv
         showDialog(AlertDialog.Builder(context).setTitle(title).setView(field)
             .setNegativeButton("Отмена", null).setPositiveButton("Готово") { _, _ ->
                 done(field.text.toString().trim())
+            }.create())
+    }
+
+    private fun chooseAlerts() {
+        val selected = p.getStringSet("alwaysNotify", emptySet()).orEmpty().toMutableSet()
+        val targets = messagesController.allDialogs.asSequence().map { it.id }
+            .filter { it != 0L && !org.telegram.messenger.DialogObject.isEncryptedDialog(it) &&
+                it != userConfig.clientUserId && (if (it > 0) messagesController.getUser(it) != null else messagesController.getChat(-it) != null) }
+            .distinct().map { it.toString() to name(it) }.toList()
+        val search = EditText(context).apply { hint = "Поиск чата"; setSingleLine(true) }
+        val choices = android.widget.ListView(context).apply { choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE }
+        val column = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(search)
+            addView(choices, android.widget.LinearLayout.LayoutParams(-1, (context.resources.displayMetrics.density * 300).toInt()))
+        }
+        fun render(query: String) {
+            val visible = targets.filter { it.second.contains(query, true) }
+            choices.clearChoices()
+            choices.adapter = android.widget.ArrayAdapter<String>(context, android.R.layout.simple_list_item_multiple_choice, visible.map { it.second })
+            visible.forEachIndexed { i, entry -> choices.setItemChecked(i, entry.first in selected) }
+            choices.setOnItemClickListener { _, _, i, _ ->
+                val key = visible[i].first
+                if (choices.isItemChecked(i)) selected.add(key) else selected.remove(key)
+            }
+        }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { render(s.toString()) }
+        })
+        render("")
+        showDialog(AlertDialog.Builder(context).setTitle("Всегда уведомлять").setView(column)
+            .setNegativeButton("Отмена", null).setNeutralButton("Снять все") { _, _ ->
+                p.edit().remove("alwaysNotify").apply()
+                listView.adapter.update(false)
+            }.setPositiveButton("Готово") { _, _ ->
+                p.edit().putStringSet("alwaysNotify", selected).apply()
+                listView.adapter.update(false)
             }.create())
     }
 
@@ -283,7 +323,9 @@ class XavierHub(private val page: HubPage = HubPage.MORE) : BasePreferencesActiv
                 if (enabled) {
                     val scopes = mapOf("private" to "Личные чаты", "groups" to "Группы", "channels" to "Каналы")
                     toggle("notify", "Подсказки в приложении")
-                    for ((key, title) in scopes) {
+                    row("Всегда уведомлять", p.getStringSet("alwaysNotify", emptySet()).orEmpty().size.toString()) { chooseAlerts() }
+                    row("Настройки по типам чатов", if (details) "Свернуть" else "Открыть") { details = !details; refresh() }
+                    if (details) for ((key, title) in scopes) {
                         heading(title)
                         toggle(key + "_delete", "Сохранять удалённые", key == "private")
                         toggle(key + "_edit", "Сохранять изменённые", key == "private")
@@ -300,7 +342,7 @@ class XavierHub(private val page: HubPage = HubPage.MORE) : BasePreferencesActiv
                             refresh()
                         }.create())
                     }
-                    note("Категории управляют новыми копиями. Для удаления старых используйте очистку.")
+                    note("Исключения действуют для записей архива даже при выключенных подсказках. Настройки категорий применяются к новым копиям.")
                     row("Фильтр", filters[filter]) {
                         showDialog(AlertDialog.Builder(context).setItems(filters) { _, i ->
                             filter = i; limit = 30; reload()

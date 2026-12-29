@@ -42,7 +42,8 @@ internal object LocalHistory {
         val key = scope + if (kind == 0) "_delete" else "_edit"
         if (!p.getBoolean("archive", false) || !p.getBoolean(key, scope == "private")) return
         db.execSQL("INSERT INTO log VALUES(?,?,?,?)", arrayOf(peer, System.currentTimeMillis(), kind, text))
-        if (p.getBoolean("notify", false) && p.getBoolean("alert_" + key, true)) {
+        val always = p.getStringSet("alwaysNotify", emptySet()).orEmpty().contains(peer.toString())
+        if (always || p.getBoolean("notify", false) && p.getBoolean("alert_" + key, true)) {
             AndroidUtilities.runOnUIThread {
                 if (!ApplicationLoader.mainInterfacePaused && !org.telegram.messenger.SharedConfig.appLocked &&
                     org.telegram.messenger.UserConfig.selectedAccount == a && p.getBoolean("archive", false)) {
