@@ -92,6 +92,11 @@ jobs:
           manifest.write_text(updated)
           PY
 
+      - name: Apply Xaviergram branding
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 Tools/apply_xaviergram_branding.py
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -125,7 +130,7 @@ jobs:
       - name: Create temporary signing keystore
         run: |
           mkdir -p TMessagesProj/config
-          keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias xaviergram -storepass xaviergram123 -keypass xaviergram123 -dname "CN=Xaviergram, O=Xaviergram, C=TR"
+          keytool -genkeypair -v -keystore TMessagesProj/config/xaviergram.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias xaviergram -storepass xaviergram123 -keypass xaviergram123 -dname "CN=Xaviergram, O=Xaviergram, C=TR"
 
       - name: Create API configuration from repository secrets
         env:
