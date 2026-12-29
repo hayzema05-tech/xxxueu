@@ -25,6 +25,20 @@ for old, new in replacements.items():
     strings = strings.replace(old, new, 1)
 brand_strings.write_text(strings, encoding="utf-8")
 
+# Make the custom launcher mark explicit at the application level.
+manifest = ROOT / "TMessagesProj/src/main/AndroidManifest.xml"
+manifest_source = manifest.read_text(encoding="utf-8")
+app_match = re.search(r"<application\\b[^>]*>", manifest_source, re.DOTALL)
+if not app_match:
+    raise SystemExit("Could not locate the application element in AndroidManifest.xml.")
+app_tag = app_match.group(0)
+if "android:icon=" not in app_tag:
+    app_tag = app_tag[:-1] + ' android:icon="@mipmap/ic_launcher">'
+if "android:roundIcon=" not in app_tag:
+    app_tag = app_tag[:-1] + ' android:roundIcon="@mipmap/ic_launcher_round">'
+manifest_source = manifest_source[:app_match.start()] + app_tag + manifest_source[app_match.end():]
+manifest.write_text(manifest_source, encoding="utf-8")
+
 # The settings screen's version footer is the app's visible version/about area.
 settings = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
 settings_source = settings.read_text(encoding="utf-8")
