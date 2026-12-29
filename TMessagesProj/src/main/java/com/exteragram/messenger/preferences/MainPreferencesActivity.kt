@@ -35,7 +35,7 @@ import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.LaunchActivity
 import java.util.ArrayList
 
-class MainPreferencesActivity : BasePreferencesActivity {
+class MainPreferencesActivity : BasePreferencesActivity() {
 
     enum class PreferenceItem {
         HEADER_CELL,
