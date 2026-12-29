@@ -74,6 +74,23 @@ jobs:
           # script; exclude its source too because its Android IDE SVG classes
           # are not part of this buildSrc dependency set.
           rm -f buildSrc/src/main/kotlin/com/exteragram/appicons/GenerateAppIconsTask.kt
+          # Telegram's upstream launcher intent omitted CATEGORY_LAUNCHER,
+          # which lets Android install the APK but hides it from the app drawer.
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("TMessagesProj/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          old = """            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>"""
+          new = """            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>"""
+          if old not in source:
+              raise SystemExit("Expected MAIN launcher intent filter was not found; refusing to build an APK without a launcher entry.")
+          manifest.write_text(source.replace(old, new, 1))
+          PY
 
       - name: Set up JDK
         uses: actions/setup-java@v4
