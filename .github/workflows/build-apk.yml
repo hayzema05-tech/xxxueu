@@ -80,10 +80,10 @@ jobs:
           import re
           manifest = Path("TMessagesProj/src/main/AndroidManifest.xml")
           source = manifest.read_text()
-          pattern = r'(<intent-filter>\\s*<action\\s+android:name="android\\.intent\\.action\\.MAIN"\\s*/>)(\\s*</intent-filter>)'
+          pattern = r'(<intent-filter>\s*<action\s+android:name="android\.intent\.action\.MAIN"\s*/>)(\s*</intent-filter>)'
           updated, count = re.subn(
               pattern,
-              r'\\1\\n                <category android:name="android.intent.category.LAUNCHER" />\\2',
+              r'\1\n                <category android:name="android.intent.category.LAUNCHER" />\2',
               source,
               count=1,
           )
