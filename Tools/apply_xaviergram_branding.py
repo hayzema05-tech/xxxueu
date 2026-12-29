@@ -25,8 +25,19 @@ for old, new in replacements.items():
     strings = strings.replace(old, new, 1)
 brand_strings.write_text(strings, encoding="utf-8")
 
+# The settings screen's version footer is the app's visible version/about area.
+settings = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+settings_source = settings.read_text(encoding="utf-8")
+version_anchor = "        versionView.setText(AppUtils.getVersionText());"
+version_replacement = """        versionView.setText(AppUtils.getVersionText() + "\\n" + getString(R.string.xaviergram_based_on_notice));"""
+if version_source := ("xaviergram_based_on_notice" not in settings_source):
+    if settings_source.count(version_anchor) != 1:
+        raise SystemExit("Could not locate the Settings version footer for upstream attribution.")
+    settings_source = settings_source.replace(version_anchor, version_replacement, 1)
+    settings.write_text(settings_source, encoding="utf-8")
+
 # Keep the upstream attribution requirement visible in the app's branding
-# resources; the dedicated About-screen integration will use this text.
+# resources.
 notice = ROOT / "TMessagesProj/src/main/res/values/xaviergram_brand.xml"
 notice.write_text("""<?xml version="1.0" encoding="utf-8"?>
 <resources>
