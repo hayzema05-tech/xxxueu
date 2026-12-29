@@ -21,7 +21,8 @@ import java.util.ArrayList
 class ToolsPreferencesActivity : BasePreferencesActivity() {
 
     private enum class Tool {
-        AI, INLINE_TOOLS, SWIPE_ACTIONS, NAVIGATION, APP_ICON, PLUGINS
+        AI, INLINE_TOOLS, SWIPE_ACTIONS, NAVIGATION, APP_ICON, PLUGINS;
+        val id: Int = ordinal + 1
     }
 
     override fun getTitle(): String = "Инструменты Xaviergram"
