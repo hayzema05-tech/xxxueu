@@ -2888,6 +2888,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         }
 
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, v, true);
+        if (!noforwards && com.exteragram.messenger.preferences.XavierMusic.canSave(messageObject)) {
+            o.add(R.drawable.xv_music_library, com.exteragram.messenger.preferences.XavierMusic.saveLabel(), () -> {
+                o.dismiss();
+                com.exteragram.messenger.preferences.XavierMusic.save(messageObject);
+            });
+        }
         ItemOptions o2 = buildSaveOptions(o, messageObject);
         if (!isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));

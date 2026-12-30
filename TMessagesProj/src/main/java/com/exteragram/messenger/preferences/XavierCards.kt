@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.UItem
-import com.exteragram.messenger.preferences.MainPreferencesActivity.PreferenceItem
 import kotlin.math.roundToInt
 
 /** Read the studio values on each adapter refresh, including return from the editor. */
@@ -38,78 +37,61 @@ internal class XavierCards(private val ctx: Context) {
         if (border) setStroke(px(1), ColorUtils.setAlphaComponent(accent, 45))
     }
 
-    private fun hint(id: Int): String = when (id) {
-        PreferenceItem.GENERAL_CATEGORY.id -> "Перевод, файлы и профиль"
-        PreferenceItem.CHATS_CATEGORY.id -> "Жесты, сообщения и AI"
-        PreferenceItem.APPEARANCE_CATEGORY.id -> "Стили, иконки и навигация"
-        PreferenceItem.OTHER_CATEGORY.id -> "Экспорт и сброс настроек"
-        PreferenceItem.PLUGINS_CATEGORY.id -> "Модули и расширения"
-        PreferenceItem.PET.id -> "Погладить и покормить"
-        PreferenceItem.RUN.id -> "Серии и рекорды"
-        PreferenceItem.TASK.id -> "Опыт и награды"
-        PreferenceItem.LIVE.id -> "Активные диалоги"
-        PreferenceItem.GHOST.id -> "Режим призрака"
-        PreferenceItem.LOG.id -> "Удалённые и изменения"
-        PreferenceItem.MORE.id -> "Галочки, язык и данные"
-        PreferenceItem.SERVER.id -> "Требуется релиз"
-        else -> "Снег и гирлянда"
-    }
-
-    private fun tile(item: UItem, open: (UItem, View) -> Unit): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(px(pad), px(pad), px(pad), px(pad))
-        val tint = when (style) { 1 -> .16f; 2 -> .09f; 3 -> .02f; else -> .065f }
-        val fill = if (XavierPalette.active) XavierPalette.cardColor(style) else ColorUtils.blendARGB(paper, accent, tint)
-        val bg = shape(ColorUtils.setAlphaComponent(fill, when {
-            surface == 3 -> 150
-            style == 2 -> 200
-            else -> 255
-        }), radius, surface == 2 || style == 2)
-        background = if (animated) RippleDrawable(ColorStateList.valueOf(
-            ColorUtils.setAlphaComponent(accent, 50)), bg, null) else bg
-        if (surface == 1) elevation = px(2).toFloat()
-        isFocusable = true
-        setOnClickListener { open(item, it) }
-        val icon = ImageView(ctx).apply {
-            setImageResource(item.iconResId)
-            val s = px(7)
-            setPadding(s, s, s, s)
-            if (badge != 3) background = shape(when (badge) {
-                0 -> accent
-                1 -> Color.TRANSPARENT
-                else -> ColorUtils.setAlphaComponent(accent, 42)
-            }, if (style == 3) 8 else 18, badge == 1)
-            setColorFilter(if (badge != 0) ink else if (ColorUtils.calculateLuminance(accent) > .34) Color.BLACK else Color.WHITE)
-        }
-        addView(icon, LinearLayout.LayoutParams(px(36), px(36)))
-        addView(TextView(ctx).apply {
-            text = item.text
-            setTextColor(ink)
-            textSize = 16f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setPadding(0, px(8), 0, px(2))
-        })
-        if (xavierRussian) addView(TextView(ctx).apply {
-            text = hint(item.id)
-            setTextColor(ColorUtils.blendARGB(ink, paper, .28f))
-            textSize = 13f
-        })
-    }
-
     fun rows(items: List<UItem>, open: (UItem, View) -> Unit): List<View> {
-        val config = ctx.resources.configuration
-        val columns = if (config.screenWidthDp < 340 || config.fontScale > 1.25f) 1 else 2
-        return items.chunked(columns).map { group ->
-            LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(px(10), px(4), px(10), px(4))
-                group.forEach { entry ->
-                    addView(tile(entry, open), LinearLayout.LayoutParams(0, -1, 1f).apply {
-                        setMargins(px(4), 0, px(4), 0)
-                    })
-                }
-            }
+        val fill = if (XavierPalette.active) XavierPalette.cardColor(style)
+            else ColorUtils.blendARGB(paper, accent, .055f)
+        val group = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            clipToOutline = true
+            background = shape(if (surface == 3) ColorUtils.setAlphaComponent(fill, 175) else fill,
+                radius, surface == 2)
+            if (surface == 1) elevation = px(2).toFloat()
         }
+        items.forEachIndexed { index, item ->
+            if (index > 0) group.addView(View(ctx).apply {
+                setBackgroundColor(ColorUtils.setAlphaComponent(ink, 22))
+            }, LinearLayout.LayoutParams(-1, 1).apply { marginStart = px(64) })
+            val row = LinearLayout(ctx).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = px(54)
+                setPadding(px(14), px(pad - 4), px(14), px(pad - 4))
+                isFocusable = true
+                if (animated) background = RippleDrawable(ColorStateList.valueOf(
+                    ColorUtils.setAlphaComponent(accent, 48)), null, shape(Color.WHITE, 0, false))
+                setOnClickListener { open(item, it) }
+            }
+            row.addView(ImageView(ctx).apply {
+                setImageResource(item.iconResId)
+                val inset = px(6)
+                setPadding(inset, inset, inset, inset)
+                if (badge != 3) background = shape(when (badge) {
+                    0 -> accent
+                    1 -> Color.TRANSPARENT
+                    else -> ColorUtils.setAlphaComponent(accent, 42)
+                }, if (style == 3) 8 else 12, badge == 1)
+                setColorFilter(if (badge != 0) ink else if (ColorUtils.calculateLuminance(accent) > .34)
+                    Color.BLACK else Color.WHITE)
+            }, LinearLayout.LayoutParams(px(34), px(34)))
+            val labels = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(ctx).apply {
+                    text = item.text
+                    setTextColor(ink)
+                    textSize = 16f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                })
+                if (!item.subtext.isNullOrEmpty()) addView(TextView(ctx).apply {
+                    text = item.subtext
+                    setTextColor(ColorUtils.blendARGB(ink, fill, .26f))
+                    textSize = 13f
+                })
+            }
+            row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = px(14) })
+            group.addView(row, LinearLayout.LayoutParams(-1, -2))
+        }
+        return listOf(LinearLayout(ctx).apply {
+            setPadding(px(12), px(3), px(12), px(8))
+            addView(group, LinearLayout.LayoutParams(-1, -2))
+        })
     }
 }

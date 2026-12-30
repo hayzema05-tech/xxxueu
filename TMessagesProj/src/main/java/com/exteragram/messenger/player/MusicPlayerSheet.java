@@ -1174,6 +1174,12 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         final boolean serviceTrack = PlayerActions.isServiceTrack(messageObject);
         final ItemOptions o = makeMenu(moreButton, true, false);
+        if (!noforwards && !serviceTrack && com.exteragram.messenger.preferences.XavierMusic.canSave(messageObject)) {
+            o.add(R.drawable.xv_music_library, com.exteragram.messenger.preferences.XavierMusic.saveLabel(), () -> {
+                o.dismiss();
+                com.exteragram.messenger.preferences.XavierMusic.save(messageObject);
+            });
+        }
         if (!serviceTrack) {
             if (!isMyList() && !noforwards) {
                 final ItemOptions saveTo = buildSaveOptions(o, messageObject);

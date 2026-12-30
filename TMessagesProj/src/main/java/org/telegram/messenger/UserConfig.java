@@ -468,6 +468,7 @@ public class UserConfig extends BaseController {
     }
 
     public void clearConfig() {
+        com.exteragram.messenger.preferences.XavierMusic.clear(clientUserId);
         com.exteragram.messenger.preferences.XavierLocal.clear(currentAccount);
         getPreferences().edit().clear().apply();
 
