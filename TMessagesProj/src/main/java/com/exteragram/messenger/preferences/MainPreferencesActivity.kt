@@ -49,6 +49,7 @@ class MainPreferencesActivity(private val life: Boolean = false) : BasePreferenc
         SERVER,
         STUDIO,
         MUSIC,
+        PRIVACY,
         LIFE;
 
         val id: Int = ordinal + 1
@@ -103,6 +104,8 @@ class MainPreferencesActivity(private val life: Boolean = false) : BasePreferenc
 
         section("Конфиденциальность", "Privacy")
         row(PreferenceItem.GHOST, label("Режим призрака", "Ghost mode"), R.drawable.xv_lock, "xavierGHOST")
+        row(PreferenceItem.PRIVACY, label("Настройки приватности", "Privacy settings"), R.drawable.xv_lock, "xavierPrivacy",
+            label("Функции AyuGram и локальная защита", "AyuGram-style local controls"))
         row(PreferenceItem.LOG, label("Архив сообщений", "Message archive"), R.drawable.xv_archive, "xavierLOG")
 
         section("Дополнения", "Extras")
@@ -133,6 +136,7 @@ class MainPreferencesActivity(private val life: Boolean = false) : BasePreferenc
             PreferenceItem.TASK -> presentFragment(XavierHub(HubPage.TASK))
             PreferenceItem.LIVE -> presentFragment(XavierHub(HubPage.LIVE))
             PreferenceItem.GHOST -> presentFragment(XavierHub(HubPage.GHOST))
+            PreferenceItem.PRIVACY -> presentFragment(XavierPrivacyActivity())
             PreferenceItem.LOG -> presentFragment(XavierHub(HubPage.LOG))
             PreferenceItem.MORE -> presentFragment(XavierHub(HubPage.MORE))
             PreferenceItem.SERVER -> presentFragment(XavierHub(HubPage.SERVER))
