@@ -33,6 +33,7 @@ import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.preferences.XavierMusicActivity;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.feed.FeedController;
 import com.exteragram.messenger.feed.ui.FeedActivity;
@@ -97,7 +98,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final String ARG_DRAWER_ACCOUNT_PREVIEW = "drawer_account_preview";
 
     public int getTabsCount() {
-        int count = 3;
+        int count = 4;
         if (hasContactsOrFeedTab()) {
             count++;
         }
@@ -124,8 +125,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return hasContactsOrFeedTab() ? 2 : 1;
     }
 
+    private int getPositionMusic() {
+        return getPositionCallsOrSettings() + 1;
+    }
+
     private int getPositionProfile() {
-        return hasContactsOrFeedTab() ? 3 : 2;
+        return getPositionMusic() + 1;
     }
 
     private static final int INDEX_CHATS = 0;
@@ -134,12 +139,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_CALLS = 3;
     private static final int INDEX_PROFILE = 4;
     private static final int INDEX_FEED = 5;
+    private static final int INDEX_MUSIC = 6;
 
     private int indexToPosition(int index) {
         if (index == INDEX_CHATS) return getPositionChats();
         if (index == INDEX_CONTACTS || index == INDEX_FEED) return getPositionContacts();
         if (index == INDEX_SETTINGS || index == INDEX_CALLS) return getPositionCallsOrSettings();
         if (index == INDEX_PROFILE) return getPositionProfile();
+        if (index == INDEX_MUSIC) return getPositionMusic();
         return 0;
     }
 
@@ -396,7 +403,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setClipChildren(false);
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView);
 
-        tabs = new GlassTabView[6];
+        tabs = new GlassTabView[7];
         tabs[INDEX_CHATS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CHATS].setOnLongClickListener(v -> {
             int position = indexToPosition(INDEX_CHATS);
@@ -442,6 +449,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return true;
         });
         tabs[INDEX_CALLS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
+        tabs[INDEX_MUSIC] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Music);
+        tabs[INDEX_MUSIC].setOnLongClickListener(v -> { presentFragment(new XavierMusicActivity()); return true; });
+        tabsView.addTabToIgnoreClick(tabs[INDEX_MUSIC]);
         tabs[INDEX_PROFILE] = GlassTabView.createMainNavigationAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
@@ -508,6 +518,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 INDEX_CONTACTS,
                 INDEX_SETTINGS,
                 INDEX_CALLS,
+                INDEX_MUSIC,
                 INDEX_PROFILE
         };
         for (int index : tabOrder) {
@@ -995,6 +1006,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else if (position == getPositionChats()) {
             dialogsActivity = createDialogsActivity(arguments);
             return dialogsActivity;
+        } else if (position == getPositionMusic()) {
+            Bundle args = new Bundle();
+            args.putBoolean("hasMainTabs", isBottomTabsEnabled());
+            XavierMusicActivity activity = prepareTabFragment(new XavierMusicActivity());
+            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+            return activity;
         } else if (position == getPositionProfile()) {
             Bundle args = new Bundle();
             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
