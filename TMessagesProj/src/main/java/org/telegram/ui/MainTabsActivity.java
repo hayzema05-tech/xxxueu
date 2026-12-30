@@ -979,7 +979,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", isBottomTabsEnabled());
             FeedActivity activity = prepareTabFragment(new FeedActivity(args));
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
             return activity;
         } else if (position == getPositionContacts() && getUserConfig().showContactsTab) {
             Bundle args = new Bundle();
