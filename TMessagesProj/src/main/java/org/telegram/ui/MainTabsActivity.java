@@ -1009,7 +1009,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", isBottomTabsEnabled());
             XavierMusicActivity activity = prepareTabFragment(new XavierMusicActivity());
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
             return activity;
         } else if (position == getPositionProfile()) {
             Bundle args = new Bundle();
