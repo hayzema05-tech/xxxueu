@@ -2,7 +2,7 @@ name: Build Xaviergram APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, development ]
 permissions:
   contents: read
 jobs:
@@ -15,12 +15,15 @@ jobs:
           fetch-depth: 1
       - name: Fetch exact ExteraGram source with all submodules
         run: |
-          git clone --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git upstream
-          git -C upstream checkout b4d852f48f2734a0bee1a74a0939be621612262a
+          git clone --no-checkout --recursive --shallow-submodules https://github.com/exteraSquad/exteraGram.git upstream
+          git -C upstream fetch --depth=1 origin b4d852f48f2734a0bee1a74a0939be621612262a
+          git -C upstream checkout --detach b4d852f48f2734a0bee1a74a0939be621612262a
           git -C upstream submodule update --init --recursive --depth=1
           cp gradle.properties upstream/gradle.properties
           mkdir -p upstream/.github/workflows
           cp .github/workflows/build-apk.yml upstream/.github/workflows/build-apk.yml
+          base64 -d xavier_overlay.tgz.b64 | tar -xzf -
+          python3 xavier_overlay/tools/apply_xavier_overlay.py
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/upstream" >> "$GITHUB_ENV"
       - name: Generate signing keystore for ExteraGram
         run: |
